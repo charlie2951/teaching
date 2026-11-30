@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital VLSI Design | Interactive Course Portal (3 Credits)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070d19',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS for fast, publication-grade LaTeX Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* Custom scrollbar and refined typography rules */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.75rem 0.5rem;
+      margin: 0.75rem 0;
+    }
+    .equation-box {
+      background: linear-gradient(to right, #f8fafc, #f1f5f9);
+      border-left: 4px solid #2563eb;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      margin: 1rem 0;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .nav-item-active {
+      background-color: rgba(37, 99, 235, 0.16);
+      color: #60a5fa;
+      border-left: 3px solid #3b82f6;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-mono font-bold text-sm shadow-inner">
+        VLSI
+      </div>
+      <div>
+        <div class="font-bold text-sm leading-tight">Digital VLSI Design</div>
+        <div class="text-[11px] text-slate-400">3 Credits • Course Portal</div>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" aria-label="Toggle Menu" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 focus:outline-none">
+      <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Navigation Sidebar (Fixed on Desktop, Slide-over on Mobile) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800">
+        <a href="#home" data-route="home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-mono font-bold text-base shadow-lg group-hover:scale-105 transition-transform">
+            IC
+          </div>
+          <div>
+            <h1 class="font-bold text-white text-base tracking-tight leading-snug">Digital VLSI Design</h1>
+            <p class="text-xs text-blue-400 font-medium">EC-301 / EE-301 • 3 Credits</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
+        <div class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Course Overview</div>
+        <a href="#home" data-route="home" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Syllabus & Outcomes</span>
+        </a>
+
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Course Modules (M1 – M6)</div>
+
+        <a href="#module-1" data-route="module-1" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-cyan-400 border border-slate-700">M1</span>
+          <span class="leading-snug">VLSI Design Methodology & Styles</span>
+        </a>
+
+        <a href="#module-2" data-route="module-2" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-blue-400 border border-slate-700">M2</span>
+          <span class="leading-snug">MOSFET & Its Characteristics</span>
+        </a>
+
+        <a href="#module-3" data-route="module-3" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-emerald-400 border border-slate-700">M3</span>
+          <span class="leading-snug">Inverter DC & Switching</span>
+        </a>
+
+        <a href="#module-4" data-route="module-4" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-amber-400 border border-slate-700">M4</span>
+          <span class="leading-snug">CMOS Combinational Circuits</span>
+        </a>
+
+        <a href="#module-5" data-route="module-5" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-purple-400 border border-slate-700">M5</span>
+          <span class="leading-snug">Dynamic & Sequential Logic</span>
+        </a>
+
+        <a href="#module-6" data-route="module-6" class="nav-link flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors">
+          <span class="mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-800 text-rose-400 border border-slate-700">M6</span>
+          <span class="leading-snug">VLSI Subsystems & SRAM</span>
+        </a>
+      </nav>
+
+      <!-- GitHub Pages Deployment Helper Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+        <button id="open-gh-modal" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition-colors">
+          <svg class="w-4 h-4 text-slate-300" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>Host on GitHub Pages</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 min-w-0">
+      <!-- Top Breadcrumb Bar -->
+      <div class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div id="breadcrumbs" class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-500">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-sans font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            KaTeX Math Ready
+          </span>
+        </div>
+      </div>
+
+      <!-- Dynamic Page Container -->
+      <div id="page-container" class="max-w-5xl mx-auto px-4 sm:px-8 py-8 fade-in">
+        <!-- View content injected here -->
+      </div>
+
+      <!-- Site Footer -->
+      <footer class="max-w-5xl mx-auto px-4 sm:px-8 py-8 mt-8 border-t border-slate-200 text-xs sm:text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <span class="font-semibold text-slate-700">Digital VLSI Design (EC-301 / EE-301 • 3 Credits)</span> — Open Educational Courseware
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="#home" data-route="home" class="hover:text-blue-600 transition-colors">Index</a>
+          <span>•</span>
+          <a href="#module-1" data-route="module-1" class="hover:text-blue-600 transition-colors">M1</a>
+          <a href="#module-2" data-route="module-2" class="hover:text-blue-600 transition-colors">M2</a>
+          <a href="#module-3" data-route="module-3" class="hover:text-blue-600 transition-colors">M3</a>
+          <a href="#module-4" data-route="module-4" class="hover:text-blue-600 transition-colors">M4</a>
+          <a href="#module-5" data-route="module-5" class="hover:text-blue-600 transition-colors">M5</a>
+          <a href="#module-6" data-route="module-6" class="hover:text-blue-600 transition-colors">M6</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- GitHub Pages Hosting Modal (Replaces alert/confirm) -->
+  <div id="gh-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+          Deploy on GitHub Pages
+        </h3>
+        <button id="close-gh-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        This entire multi-page tutorial website uses client-side hash routing (<code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono text-slate-800">#module-1</code> .. <code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono text-slate-800">#module-5</code>) and CDN-hosted KaTeX + Tailwind CSS so it works out-of-the-box on <strong>GitHub Pages</strong> with zero build step.
+      </p>
+      <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <li>Create a new public repository on GitHub (e.g., <code class="font-mono text-xs text-blue-700">vlsi-design-course</code>).</li>
+        <li>Save this page as <code class="font-mono text-xs font-semibold text-slate-900">index.html</code> in the root directory.</li>
+        <li>Go to <strong>Settings → Pages</strong>, select branch <code class="font-mono text-xs">main</code> and folder <code class="font-mono text-xs">/ (root)</code>, then click <strong>Save</strong>.</li>
+        <li>Your course portal will be live at <code class="font-mono text-xs text-emerald-700">https://&lt;username&gt;.github.io/vlsi-design-course/</code>.</li>
+      </ol>
+      <div class="flex items-center justify-between pt-2">
+        <span id="copy-status" class="text-xs font-medium text-emerald-600 opacity-0 transition-opacity">Repository structure copied!</span>
+        <div class="flex gap-2">
+          <button id="copy-gh-steps" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+            Copy Setup Instructions
+          </button>
+          <button id="done-gh-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Data, SVG Schematics, Interactive Tools & Router -->
+  <script>
+    /**
+     * Course Data & Modular Page Templates
+     * Structured across 6 Syllabus Modules (#module-1 to #module-6) and aligned with CO1-CO6.
+     */
+    const COURSE_PAGES = {
+      'home': {
+        title: 'Course Overview & Syllabus',
+        breadcrumb: 'Home / Course Overview',
+        render: () => `
+          <!-- Hero Course Header Card -->
+          <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-navy-900 to-blue-950 text-white p-6 sm:p-10 shadow-xl border border-slate-800 mb-8">
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex flex-wrap items-center gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                  Course Code: EC-301 / EE-301
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Credits: 3 (3-0-0)
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                  6 Modules • KaTeX Enabled
+                </span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+                Digital VLSI Design
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                A complete 3-credit undergraduate & graduate tutorial portal spanning VLSI design methodologies and ASIC/FPGA styles, MOS device physics, static and dynamic CMOS logic families, interconnect modeling, sequential timing, and arithmetic/memory subsystems.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <a href="#module-1" data-route="module-1" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition-all">
+                  Start Module 1: VLSI Design Methodology →
+                </a>
+                <a href="#course-outcomes" class="px-5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-all">
+                  View 6 Course Outcomes
+                </a>
+              </div>
+            </div>
+            <!-- Decorative Die Grid SVG -->
+            <svg class="hidden md:block absolute right-4 bottom-4 w-56 h-56 text-blue-400/10 pointer-events-none" viewBox="0 0 200 200" fill="none">
+              <rect x="10" y="10" width="180" height="180" rx="16" stroke="currentColor" stroke-width="4"/>
+              <rect x="35" y="35" width="55" height="55" rx="6" stroke="currentColor" stroke-width="3"/>
+              <rect x="110" y="35" width="55" height="55" rx="6" stroke="currentColor" stroke-width="3"/>
+              <rect x="35" y="110" width="55" height="55" rx="6" stroke="currentColor" stroke-width="3"/>
+              <rect x="110" y="110" width="55" height="55" rx="6" stroke="currentColor" stroke-width="3"/>
+              <path d="M90 62H110M90 137H110M62 90V110M137 90V110" stroke="currentColor" stroke-width="3"/>
+            </svg>
+          </section>
+
+          <!-- Course Metadata Strip -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Course Code & Credits</div>
+              <div class="text-2xl font-extrabold text-slate-900">3.0 Credits</div>
+              <div class="text-xs text-slate-500 mt-1">EC-301 / EE-301 • 6 Structured Modules</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Prerequisites</div>
+              <div class="text-base font-bold text-slate-900">Electronic Devices & Digital Logic</div>
+              <div class="text-xs text-slate-500 mt-1">Semiconductor physics & Boolean algebra</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Design Paradigm</div>
+              <div class="text-base font-bold text-slate-900">System-to-Silicon CMOS</div>
+              <div class="text-xs text-slate-500 mt-1">RTL-to-GDSII flow & physical layout</div>
+            </div>
+          </section>
+
+          <!-- 6 Course Outcomes (CO1 - CO6) -->
+          <section id="course-outcomes" class="mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-900">Course Outcomes (CO1 – CO6)</h2>
+                <p class="text-sm text-slate-600 mt-1">Upon successful completion of Digital VLSI Design (3 Credits), students will be able to:</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-200/70 text-slate-700 w-fit">OBE Aligned • Bloom's Taxonomy</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-cyan-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 font-mono font-bold text-xs border border-cyan-200">CO1</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Remember / Understand (L2)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>VLSI Design Methodology & Styles:</strong> Explain VLSI design methodologies, Y-chart design flow, structural/physical hierarchies, and ASIC/FPGA design styles.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-blue-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold text-xs border border-blue-200">CO2</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Analyze (L4)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>MOSFET Physics & Modeling:</strong> Analyze the MOS structure under external bias, derive threshold voltage equations ($V_{TH}$), and evaluate MOSFET $I\text{-}V$ characteristics and short-channel scaling effects.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-emerald-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-bold text-xs border border-emerald-200">CO3</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Evaluate (L5)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>Inverter & Interconnect Dynamics:</strong> Evaluate CMOS inverter DC transfer characteristics, noise margins ($NM_H, NM_L$), propagation delays, power dissipation, and $RC$ interconnect models.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-amber-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-mono font-bold text-xs border border-amber-200">CO4</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Design (L6)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>Combinational CMOS & Physical Layout:</strong> Design static CMOS combinational gates, complex AOI/OAI networks, pass-transistor/transmission-gate circuits, and stick diagrams using logical effort.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-purple-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-mono font-bold text-xs border border-purple-200">CO5</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Analyze / Design (L5)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>Dynamic & Sequential Logic Circuits:</strong> Analyze and design high-performance dynamic logic (Domino, NORA) and sequential circuits (latches and edge-triggered flip-flops).
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-rose-300 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-mono font-bold text-xs border border-rose-200">CO6</span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Create (L6)</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  <strong>VLSI Arithmetic & Memory Subsystems:</strong> Design and optimize core VLSI arithmetic and memory subsystems including adders, multipliers, and 6T SRAM cells.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Syllabus Modules Directory (6 Clickable Cards) -->
+          <section>
+            <div class="mb-5">
+              <h2 class="text-2xl font-bold text-slate-900">Syllabus Modules & Tutorial Sub-Pages (M1 – M6)</h2>
+              <p class="text-sm text-slate-600 mt-1">Select any module below to explore comprehensive notes, LaTeX equations, vector schematics, and interactive calculators.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Module 1 Card -->
+              <a href="#module-1" data-route="module-1" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-cyan-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-cyan-600 text-white font-mono text-xs font-bold">MODULE 01</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO1</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">VLSI Design Methodology & Styles</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Top-down vs. bottom-up methodology, Gajski-Kuhn Y-Chart, RTL-to-GDSII ASIC design flow, design hierarchy (regularity, modularity, locality), and Full-Custom, Standard Cell, Gate Array & FPGA styles.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">Includes Y-Chart & Break-Even Tool</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-cyan-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M1 →
+                  </span>
+                </div>
+              </a>
+
+              <!-- Module 2 Card -->
+              <a href="#module-2" data-route="module-2" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-blue-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-mono text-xs font-bold">MODULE 02</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO2</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">MOSFET and its Characteristics</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Two-terminal MOS structure, external bias conditions, derivation of threshold voltage ($V_{TH}$) & body effect, MOSFET qualitative operation, $I\text{-}V$ equations, scaling & short-geometry effects.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">Includes I-V Curve Explorer</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-blue-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M2 →
+                  </span>
+                </div>
+              </a>
+
+              <!-- Module 3 Card -->
+              <a href="#module-3" data-route="module-3" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-emerald-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-xs font-bold">MODULE 03</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO3</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">Inverter DC and Switching Characteristics</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Noise margins, CMOS inverter DC transfer curve, propagation delay estimation, super buffers, dynamic & static power dissipation, interconnect $R, L, C$, lumped & distributed $RC$ models.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">VTC Table & Elmore RC Models</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-emerald-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M3 →
+                  </span>
+                </div>
+              </a>
+
+              <!-- Module 4 Card -->
+              <a href="#module-4" data-route="module-4" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-amber-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-amber-600 text-white font-mono text-xs font-bold">MODULE 04</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO4</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-amber-600 transition-colors">CMOS Combinational Circuits</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    CMOS NAND/NOR analysis & transistor sizing, complex logic circuits (AOI/OAI), Logical Effort ($f = gh$), NMOS/PMOS pass transistors, CMOS transmission gates, stick diagrams & layout.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">Logical Effort Calc & Stick SVG</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-amber-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M4 →
+                  </span>
+                </div>
+              </a>
+
+              <!-- Module 5 Card -->
+              <a href="#module-5" data-route="module-5" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-purple-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-purple-600 text-white font-mono text-xs font-bold">MODULE 05</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO5</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-600 transition-colors">High-Performance CMOS & Sequential Logic Circuits</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Dynamic logic concepts, precharge/evaluation phases, synchronous dynamic logic (Domino and NORA circuits), bistable regenerative circuits, SR latches, clocked latches & edge-triggered flip-flops.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">Domino/NORA & Setup/Hold Timing</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-purple-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M5 →
+                  </span>
+                </div>
+              </a>
+
+              <!-- Module 6 Card -->
+              <a href="#module-6" data-route="module-6" class="flex flex-col justify-between group bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-rose-500 hover:shadow-md transition-all">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white font-mono text-xs font-bold">MODULE 06</span>
+                    <span class="text-xs font-medium text-slate-400">Aligns to CO6</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 group-hover:text-rose-600 transition-colors">VLSI Subsystem Design</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Structured digital system design methodology, Full Adders (Static CMOS, Transmission Gate, Pass Transistor), parallel Multipliers, and 6-Transistor (6T) SRAM cell architecture & sizing.
+                  </p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">6T SRAM Schematic & Adders</span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-rose-600 text-slate-700 group-hover:text-white text-xs font-semibold transition-colors">
+                    Open M6 →
+                  </span>
+                </div>
+              </a>
+            </div>
+          </section>
+        `
+      },
+
+      'module-1': {
+        title: 'Module 1: VLSI Design Methodology & Styles',
+        breadcrumb: 'Home / Module 1: VLSI Design Methodology & Styles',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-cyan-600 text-white font-mono text-xs font-bold">MODULE 01</span>
+                <span class="px-3 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-semibold border border-cyan-200">Course Outcome: CO1</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">VLSI Design Methodology & Styles</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Designing a modern System-on-Chip (SoC) containing billions of transistors requires disciplined abstraction, structured design flows, hierarchical decomposition, and selecting the right target implementation style to balance performance, power, area, and cost.
+              </p>
+            </div>
+
+            <!-- Section 1.1: VLSI Design Methodology & Gajski-Kuhn Y-Chart -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-5">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-mono text-xs font-bold flex items-center justify-center">1.1</span>
+                VLSI Design Methodology & Gajski-Kuhn Y-Chart
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                VLSI design methodologies manage complexity by combining <strong>Top-Down Design</strong> (decomposing system-level specifications into functional blocks, RTL, gates, and layout) with <strong>Bottom-Up Verification</strong> (characterizing standard cells, SRAM macros, and analog IP blocks up to the chip level).
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200">
+                  <div class="text-xs font-mono font-bold text-blue-700 uppercase mb-1">1. Behavioral Domain</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Describes <em>what</em> a system does over time without specifying internal hardware structure (Algorithms, SystemC, Verilog/VHDL RTL, Boolean truth tables, differential equations).
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                  <div class="text-xs font-mono font-bold text-emerald-700 uppercase mb-1">2. Structural Domain</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Defines <em>how</em> components are interconnected to realize behavior (CPU/Memory blocks, ALUs & registers, logic gate netlists, CMOS transistor schematics).
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <div class="text-xs font-mono font-bold text-amber-700 uppercase mb-1">3. Physical (Geometrical) Domain</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Specifies <em>where</em> structures reside on silicon die (Chip floorplan, macro blocks, placed standard cells, polygon mask layers in GDSII).
+                  </p>
+                </div>
+              </div>
+
+              <!-- SVG Gajski-Kuhn Y-Chart -->
+              <div class="bg-slate-50 rounded-xl p-4 sm:p-6 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Figure 1.1: Gajski-Kuhn Y-Chart of VLSI Design Abstraction Domains</div>
+                <svg viewBox="0 0 640 320" class="w-full max-w-2xl mx-auto h-auto">
+                  <!-- Concentric Abstraction Rings -->
+                  <circle cx="320" cy="175" r="130" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,5"/>
+                  <circle cx="320" cy="175" r="95" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,5"/>
+                  <circle cx="320" cy="175" r="60" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,5"/>
+                  <circle cx="320" cy="175" r="28" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+                  <!-- Three Y-Chart Axes -->
+                  <!-- Behavioral Axis (Top-Left) -->
+                  <line x1="320" y1="175" x2="185" y2="55" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                  <text x="145" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#1d4ed8">BEHAVIORAL</text>
+
+                  <!-- Structural Axis (Top-Right) -->
+                  <line x1="320" y1="175" x2="455" y2="55" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+                  <text x="495" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#047857">STRUCTURAL</text>
+
+                  <!-- Physical Axis (Bottom Vertical) -->
+                  <line x1="320" y1="175" x2="320" y2="310" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+                  <text x="320" y="318" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#b45309">PHYSICAL / GEOMETRICAL</text>
+
+                  <!-- Behavioral Nodes -->
+                  <circle cx="205" cy="73" r="5" fill="#2563eb"/>
+                  <text x="193" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">System Spec / Algorithm</text>
+                  <circle cx="238" cy="102" r="5" fill="#2563eb"/>
+                  <text x="226" y="105" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">RTL (Verilog / VHDL)</text>
+                  <circle cx="270" cy="131" r="5" fill="#2563eb"/>
+                  <text x="258" y="135" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">Boolean Equations</text>
+                  <circle cx="298" cy="156" r="5" fill="#2563eb"/>
+                  <text x="286" y="162" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1e3a8a">Device I-V</text>
+
+                  <!-- Structural Nodes -->
+                  <circle cx="435" cy="73" r="5" fill="#059669"/>
+                  <text x="447" y="75" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#065f46">Processor / Memory / Bus</text>
+                  <circle cx="402" cy="102" r="5" fill="#059669"/>
+                  <text x="414" y="105" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#065f46">ALUs, Muxes, Registers</text>
+                  <circle cx="370" cy="131" r="5" fill="#059669"/>
+                  <text x="382" y="135" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#065f46">Gate-Level Netlist</text>
+                  <circle cx="342" cy="156" r="5" fill="#059669"/>
+                  <text x="354" y="162" text-anchor="start" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#065f46">Transistors</text>
+
+                  <!-- Physical Nodes -->
+                  <circle cx="320" cy="203" r="5" fill="#d97706"/>
+                  <text x="332" y="207" text-anchor="start" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#92400e">Mask Polygons (GDSII)</text>
+                  <circle cx="320" cy="235" r="5" fill="#d97706"/>
+                  <text x="332" y="239" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#92400e">Standard Cells / Leaf Layout</text>
+                  <circle cx="320" cy="270" r="5" fill="#d97706"/>
+                  <text x="332" y="274" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#92400e">Macro Modules & Blocks</text>
+                  <circle cx="320" cy="298" r="5" fill="#d97706"/>
+                  <text x="332" y="302" text-anchor="start" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#92400e">Chip Floorplan & Die</text>
+
+                  <!-- Synthesis & Layout Arrows -->
+                  <path d="M 244 96 Q 320 75 396 96" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+                  <text x="320" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">Logic Synthesis</text>
+                  <path d="M 374 136 Q 395 190 328 232" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+                  <text x="422" y="190" text-anchor="start" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">Place & Route</text>
+                </svg>
+              </div>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">VLSI Economic Cost & Quality Metrics</div>
+                $$ C_{\text{total}}(N) = C_{\text{NRE}} + N \cdot C_{\text{unit}}, \qquad C_{\text{per-chip}}(N) = \frac{C_{\text{NRE}}}{N} + C_{\text{unit}}, \qquad \text{PDP} = P_{\text{avg}} \cdot t_p, \qquad \text{EDP} = P_{\text{avg}} \cdot t_p^2 $$
+                <div class="text-xs text-slate-600 mt-2">
+                  Where $C_{\text{NRE}}$ is Non-Recurring Engineering cost (photomasks, EDA licenses, engineering), $N$ is production volume, and $C_{\text{unit}}$ is recurring silicon die + packaging + test cost.
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 1.2: VLSI Design Flow (Front-End to Back-End) -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-5">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-mono text-xs font-bold flex items-center justify-center">1.2</span>
+                VLSI Design Flow (Front-End RTL to Back-End GDSII Tape-Out)
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                The modern standard-cell ASIC flow is partitioned into <strong>Front-End (Logical) Design</strong> and <strong>Back-End (Physical) Implementation</strong>, bridged by Logic Synthesis and Static Timing Analysis (STA).
+              </p>
+
+              <!-- SVG End-to-End ASIC Flow -->
+              <div class="bg-slate-50 rounded-xl p-4 sm:p-6 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 text-center">Figure 1.2: Complete Front-End to Back-End Digital ASIC Design Flow</div>
+                <svg viewBox="0 0 680 250" class="w-full max-w-3xl mx-auto h-auto">
+                  <!-- Front-End Backdrop -->
+                  <rect x="10" y="10" width="660" height="102" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+                  <text x="24" y="28" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#1d4ed8">FRONT-END LOGICAL DESIGN</text>
+
+                  <!-- Back-End Backdrop -->
+                  <rect x="10" y="132" width="660" height="108" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+                  <text x="24" y="150" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#047857">BACK-END PHYSICAL IMPLEMENTATION & SIGN-OFF</text>
+
+                  <!-- Front-End Boxes -->
+                  <rect x="24" y="40" width="110" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="79" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">System</text>
+                  <text x="79" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Specification</text>
+
+                  <line x1="134" y1="67" x2="154" y2="67" stroke="#2563eb" stroke-width="2"/>
+                  <polygon points="154,63 162,67 154,71" fill="#2563eb"/>
+
+                  <rect x="162" y="40" width="110" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="217" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">RTL Coding</text>
+                  <text x="217" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Verilog / SV</text>
+
+                  <line x1="272" y1="67" x2="292" y2="67" stroke="#2563eb" stroke-width="2"/>
+                  <polygon points="292,63 300,67 292,71" fill="#2563eb"/>
+
+                  <rect x="300" y="40" width="115" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="357" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Functional</text>
+                  <text x="357" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Verification / Sim</text>
+
+                  <line x1="415" y1="67" x2="435" y2="67" stroke="#2563eb" stroke-width="2"/>
+                  <polygon points="435,63 443,67 435,71" fill="#2563eb"/>
+
+                  <rect x="443" y="40" width="105" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="495" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Logic</text>
+                  <text x="495" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Synthesis</text>
+
+                  <line x1="548" y1="67" x2="564" y2="67" stroke="#2563eb" stroke-width="2"/>
+                  <polygon points="564,63 572,67 564,71" fill="#2563eb"/>
+
+                  <rect x="572" y="40" width="86" height="54" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                  <text x="615" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Pre-Layout</text>
+                  <text x="615" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">STA & DFT</text>
+
+                  <!-- Connector from Front-End to Back-End -->
+                  <path d="M 615 94 L 615 122 L 79 122 L 79 156" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,3"/>
+                  <polygon points="75,156 79,164 83,156" fill="#0f172a"/>
+
+                  <!-- Back-End Boxes -->
+                  <rect x="24" y="164" width="110" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                  <text x="79" y="187" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Floorplanning</text>
+                  <text x="79" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">& Power Grid</text>
+
+                  <line x1="134" y1="193" x2="154" y2="193" stroke="#059669" stroke-width="2"/>
+                  <polygon points="154,189 162,193 154,197" fill="#059669"/>
+
+                  <rect x="162" y="164" width="115" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                  <text x="219" y="187" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Placement &</text>
+                  <text x="219" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Clock Tree (CTS)</text>
+
+                  <line x1="277" y1="193" x2="297" y2="193" stroke="#059669" stroke-width="2"/>
+                  <polygon points="297,189 305,193 297,197" fill="#059669"/>
+
+                  <rect x="305" y="164" width="110" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                  <text x="360" y="187" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Global & Detail</text>
+                  <text x="360" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Routing</text>
+
+                  <line x1="415" y1="193" x2="435" y2="193" stroke="#059669" stroke-width="2"/>
+                  <polygon points="435,189 443,193 435,197" fill="#059669"/>
+
+                  <rect x="443" y="164" width="110" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                  <text x="498" y="187" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">DRC / LVS /</text>
+                  <text x="498" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">PEX & Post-STA</text>
+
+                  <line x1="553" y1="193" x2="569" y2="193" stroke="#059669" stroke-width="2"/>
+                  <polygon points="569,189 577,193 569,197" fill="#059669"/>
+
+                  <rect x="577" y="164" width="81" height="58" rx="8" fill="#0f172a" stroke="#059669" stroke-width="2"/>
+                  <text x="617" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#34d399">Tape-Out</text>
+                  <text x="617" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#e2e8f0">GDSII</text>
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <strong class="text-slate-900 block mb-1">Logic Synthesis & STA:</strong>
+                  Translates behavioral RTL into an optimized gate-level netlist mapped to a foundry standard-cell library ($\text{.lib}$), constrained by Synopsys Design Constraints ($\text{.sdc}$) for clock frequency, setup/hold slack, and area.
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <strong class="text-slate-900 block mb-1">Physical Sign-Off (DRC, LVS, PEX):</strong>
+                  <strong>DRC</strong> checks foundry geometric spacing/width rules; <strong>LVS</strong> verifies layout polygons match the schematic netlist; <strong>PEX</strong> extracts parasitic $R$ and $C$ for sign-off timing closure before generating the <strong>GDSII</strong> mask file.
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 1.3: VLSI Design Hierarchy -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-mono text-xs font-bold flex items-center justify-center">1.3</span>
+                VLSI Design Hierarchy & Structured Principles
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                <strong>Design Hierarchy</strong> partitions a complex VLSI system recursively into smaller, manageable sub-modules until leaf cells (standard gates or individual MOSFETs) are reached:
+                <span class="font-mono text-xs bg-slate-100 px-2 py-1 rounded text-slate-800 block sm:inline-block mt-1 sm:mt-0">SoC → Subsystems (CPU/Memory) → Functional Blocks (ALU/Register File) → Logic Gates → Leaf Transistors</span>.
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-cyan-50/60 border border-cyan-200">
+                  <h4 class="font-bold text-sm text-cyan-950 mb-1">1. Regularity</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Maximizing the reuse of a small set of identical building blocks (e.g., bit-sliced datapath cells, 6T SRAM array cells) so a single verified cell can be instantiated millions of times.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
+                  <h4 class="font-bold text-sm text-indigo-950 mb-1">2. Modularity</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Ensuring every block has well-defined, unambiguous electrical, logical, and timing interfaces (pin pitches, drive strengths, input capacitances) so modules can be developed independently.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                  <h4 class="font-bold text-sm text-emerald-950 mb-1">3. Locality</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Encapsulating internal signals inside module boundaries and placing communicating blocks physically adjacent to avoid long, high-capacitance global interconnect wires.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 1.4: VLSI Design Styles & Interactive Break-Even Calculator -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-5">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-100 text-cyan-700 font-mono text-xs font-bold flex items-center justify-center">1.4</span>
+                VLSI Design Styles (Full-Custom, Semi-Custom ASIC, Gate Array & FPGA)
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Depending on production volume, clock frequency targets, and time-to-market constraints, designers choose among five primary silicon implementation styles:
+              </p>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm rounded-xl overflow-hidden border border-slate-200">
+                  <thead class="bg-slate-900 text-white">
+                    <tr>
+                      <th class="p-3">Design Style</th>
+                      <th class="p-3">Customization Layers</th>
+                      <th class="p-3">Speed & Density</th>
+                      <th class="p-3">NRE Cost</th>
+                      <th class="p-3">Time-to-Market</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">Full-Custom Design</td>
+                      <td class="p-3">Every transistor size & all mask layers hand-crafted</td>
+                      <td class="p-3 text-emerald-700 font-semibold">Highest (1.0× baseline)</td>
+                      <td class="p-3 text-rose-700 font-semibold">Very High (All masks)</td>
+                      <td class="p-3">Months to Years</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">Semi-Custom Standard Cell ASIC</td>
+                      <td class="p-3">Pre-characterized cell rows + custom interconnect masks</td>
+                      <td class="p-3 text-emerald-700 font-semibold">High (0.7×–0.9×)</td>
+                      <td class="p-3 text-amber-700 font-semibold">High (Full mask set)</td>
+                      <td class="p-3">Weeks to Months</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">Gate Array (Sea-of-Gates)</td>
+                      <td class="p-3">Pre-fabricated transistor base wafer; only metal masks customized</td>
+                      <td class="p-3 text-blue-700 font-medium">Moderate (0.5×–0.6×)</td>
+                      <td class="p-3 text-blue-700 font-medium">Moderate (Metal masks only)</td>
+                      <td class="p-3">Few Weeks</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">Structured ASIC</td>
+                      <td class="p-3">Pre-built logic/RAM/IP tiles; only top 2–3 metal/via layers customized</td>
+                      <td class="p-3 text-blue-700 font-medium">Moderate–High</td>
+                      <td class="p-3 text-blue-700 font-medium">Low–Moderate</td>
+                      <td class="p-3">2–4 Weeks</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">FPGA / CPLD (Programmable)</td>
+                      <td class="p-3">Zero mask customization; SRAM/Flash LUTs & routing switches</td>
+                      <td class="p-3 text-slate-600">Lower (3×–4× slower, 10× area)</td>
+                      <td class="p-3 text-emerald-700 font-semibold">Near Zero ($0 masks)</td>
+                      <td class="p-3 text-emerald-700 font-semibold">Hours / Immediate</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Interactive ASIC vs. FPGA Break-Even Volume Calculator -->
+              <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-base font-bold text-white">Interactive ASIC vs. FPGA Break-Even Volume Calculator</h3>
+                    <p class="text-xs text-slate-400">Compare total production cost $C_{\text{total}}(N) = C_{\text{NRE}} + N \cdot C_{\text{unit}}$ to find the economic crossover point.</p>
+                  </div>
+                  <span id="be-readout" class="font-mono text-xs px-3 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-300 border border-cyan-500/30">
+                    Break-Even: 16,667 units
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                  <div class="space-y-3">
+                    <div>
+                      <label class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                        <span>ASIC NRE Cost ($C_{\text{NRE,ASIC}}$)</span>
+                        <span id="asic-nre-val" class="font-mono text-cyan-400">$500,000</span>
+                      </label>
+                      <input id="asic-nre-slider" type="range" min="100000" max="2000000" step="50000" value="500000" class="w-full accent-cyan-500 cursor-pointer" />
+                    </div>
+                    <div>
+                      <label class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                        <span>ASIC Unit Cost ($C_{\text{unit,ASIC}}$)</span>
+                        <span id="asic-unit-val" class="font-mono text-emerald-400">$5.00</span>
+                      </label>
+                      <input id="asic-unit-slider" type="range" min="1" max="25" step="1" value="5" class="w-full accent-emerald-500 cursor-pointer" />
+                    </div>
+                    <div>
+                      <label class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                        <span>FPGA Unit Cost ($C_{\text{unit,FPGA}}$)</span>
+                        <span id="fpga-unit-val" class="font-mono text-amber-400">$35.00</span>
+                      </label>
+                      <input id="fpga-unit-slider" type="range" min="10" max="150" step="5" value="35" class="w-full accent-amber-500 cursor-pointer" />
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-mono bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                      $N_{\text{BE}} = \dfrac{C_{\text{NRE,ASIC}} - C_{\text{NRE,FPGA}}}{C_{\text{unit,FPGA}} - C_{\text{unit,ASIC}}}$ ($C_{\text{NRE,FPGA}} \approx \$0$)
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-2 bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <svg id="breakeven-svg" viewBox="0 0 420 200" class="w-full h-44"></svg>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#home" data-route="home" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Course Index
+              </a>
+              <a href="#module-2" data-route="module-2" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                Next: Module 2 (MOSFET & Characteristics) →
+              </a>
+            </div>
+          </div>
+        `
+      },
+
+      'module-2': {
+        title: 'Module 2: MOSFET and its Characteristics',
+        breadcrumb: 'Home / Module 2: MOSFET & Characteristics',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-mono text-xs font-bold">MODULE 02</span>
+                <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">Course Outcome: CO2</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">MOSFET and its Characteristics</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                This module establishes the device physics foundation for digital CMOS integrated circuits, progressing from the two-terminal MOS capacitor to the four-terminal MOSFET current-voltage model and deep-submicron short-channel behavior.
+              </p>
+            </div>
+
+            <!-- Section 2.1: Two-Terminal MOS Structure & External Bias -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-mono text-xs font-bold flex items-center justify-center">2.1</span>
+                Two-Terminal MOS Structure & External Bias Conditions
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                A two-terminal Metal-Oxide-Semiconductor (MOS) capacitor consists of a conductive <strong>Gate</strong> (polysilicon or metal), a thin insulating dielectric layer of silicon dioxide ($\text{SiO}_2$ with thickness $t_{ox}$ and oxide capacitance per unit area $C_{ox} = \frac{\epsilon_{ox}}{t_{ox}}$), and a crystalline <strong>p-type Silicon substrate</strong> (body) with acceptor doping density $N_A$.
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs font-mono font-bold text-blue-700 uppercase mb-1">1. Accumulation ($V_{GB} < V_{FB}$)</div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    A negative gate-to-body voltage attracts majority carriers (holes) from the p-substrate to the $\text{Si-SiO}_2$ interface, forming a positively charged accumulation layer.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs font-mono font-bold text-amber-700 uppercase mb-1">2. Depletion ($V_{FB} < V_{GB} < V_{TH}$)</div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    A small positive gate voltage repels mobile holes away from the surface, leaving behind negatively charged, immobile ionized acceptor atoms ($N_A^-$) of depletion width $X_d$.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs font-mono font-bold text-emerald-700 uppercase mb-1">3. Inversion ($V_{GB} > V_{TH}$)</div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    When surface potential reaches $\phi_s = 2\phi_F$, minority electrons are attracted to the oxide interface, creating a conductive <strong>n-type inversion channel</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Bulk Fermi Potential & Maximum Depletion Width</div>
+                $$ \phi_F = \frac{kT}{q} \ln\left(\frac{N_A}{n_i}\right), \qquad X_{d,\max} = \sqrt{\frac{2\epsilon_{si}(2\phi_F)}{q N_A}} $$
+              </div>
+            </section>
+
+            <!-- Section 2.2: Derivation of Threshold Voltage -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-mono text-xs font-bold flex items-center justify-center">2.2</span>
+                Derivation of Threshold Voltage ($V_{TH}$) and its Components
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                The threshold voltage $V_{TH}$ is the minimum gate-to-source voltage required to achieve strong inversion ($\phi_s = 2\phi_F$) at the semiconductor surface. Applying Kirchhoff's Voltage Law from the gate terminal through the oxide and depletion layer to the substrate gives four physical components:
+              </p>
+
+              <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <li><strong>Work-Function Difference ($\Phi_{MS}$):</strong> Compensates the Fermi-level difference between the gate material and the p-substrate.</li>
+                <li><strong>Fixed Oxide Charge Compensation ($-Q_{ox}/C_{ox}$):</strong> Neutralizes positive trapped interface charges at the $\text{Si-SiO}_2$ boundary. Together, $V_{FB} = \Phi_{MS} - \frac{Q_{ox}}{C_{ox}}$ is the <em>Flat-Band Voltage</em>.</li>
+                <li><strong>Surface Band Bending ($2\phi_F$):</strong> Voltage drop across the semiconductor required to invert the surface from p-type to n-type.</li>
+                <li><strong>Depletion Layer Charge Drop ($-Q_B/C_{ox}$):</strong> Voltage across the gate oxide needed to balance the uncovered depletion region charge $Q_B = -\sqrt{2q\epsilon_{si}N_A(2\phi_F + V_{SB})}$.</li>
+              </ol>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Complete Threshold Voltage & Body Effect Equation</div>
+                $$ V_{TH} = V_{FB} + 2\phi_F + \frac{\sqrt{2q\epsilon_{si}N_A(2\phi_F + V_{SB})}}{C_{ox}} = V_{TH0} + \gamma \left( \sqrt{2\phi_F + V_{SB}} - \sqrt{2\phi_F} \right) $$
+                <div class="text-xs text-slate-600 mt-2">
+                  Where the <strong>Body-Effect Coefficient</strong> is $\gamma = \frac{\sqrt{2q\epsilon_{si}N_A}}{C_{ox}}$ (in $\text{V}^{1/2}$) and $V_{SB}$ is the source-to-body reverse bias.
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 2.3: MOSFET Structure, Qualitative Analysis & I-V Equations -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-5">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-mono text-xs font-bold flex items-center justify-center">2.3</span>
+                MOSFET Structure, Qualitative Operation & $I\text{-}V$ Characteristics
+              </h2>
+
+              <!-- SVG Cross Section of NMOS -->
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Figure 2.1: Enhancement-Mode nMOS Cross-Section & Pinch-Off</div>
+                <svg viewBox="0 0 640 210" class="w-full max-w-2xl mx-auto h-auto">
+                  <!-- P-Substrate -->
+                  <rect x="60" y="75" width="520" height="110" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                  <text x="320" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#334155">p-type Silicon Substrate (Body / Bulk, B)</text>
+                  <!-- N+ Source & Drain Wells -->
+                  <rect x="100" y="75" width="110" height="45" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+                  <text x="155" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1e3a8a">n+ Source</text>
+                  <rect x="430" y="75" width="110" height="45" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+                  <text x="485" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1e3a8a">n+ Drain</text>
+                  <!-- Tapered Inversion Channel -->
+                  <polygon points="210,75 430,75 430,83 210,97" fill="#3b82f6" opacity="0.75"/>
+                  <text x="320" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8">Inversion Channel (Length L, Width W)</text>
+                  <!-- Gate Oxide -->
+                  <rect x="210" y="61" width="220" height="14" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+                  <text x="495" y="67" font-family="Inter, sans-serif" font-size="10" fill="#854d0e">SiO₂ (tox)</text>
+                  <!-- Polysilicon Gate -->
+                  <rect x="210" y="33" width="220" height="28" rx="3" fill="#f87171" stroke="#b91c1c" stroke-width="2"/>
+                  <text x="320" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#ffffff">Polysilicon Gate (G)</text>
+                  <!-- Terminals -->
+                  <line x1="155" y1="75" x2="155" y2="20" stroke="#0f172a" stroke-width="2"/>
+                  <text x="155" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">S</text>
+                  <line x1="320" y1="33" x2="320" y2="14" stroke="#0f172a" stroke-width="2"/>
+                  <text x="320" y="11" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">G</text>
+                  <line x1="485" y1="75" x2="485" y2="20" stroke="#0f172a" stroke-width="2"/>
+                  <text x="485" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">D</text>
+                </svg>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                With $V_{GS} > V_{TH}$, applying a drain-to-source voltage $V_{DS} > 0$ sweeps channel electrons from Source to Drain. As $V_{DS}$ increases, the effective gate-to-channel potential $V_{GD} = V_{GS} - V_{DS}$ drops near the drain. At $V_{DS} = V_{DS,\text{sat}} = V_{GS} - V_{TH}$, the channel <strong>pinches off</strong> at the drain end, and $I_D$ saturates (modulated slightly by channel-length modulation parameter $\lambda$).
+              </p>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Square-Law nMOS Drain Current Equations ($k_n' = \mu_n C_{ox}$)</div>
+                $$
+                I_D = \begin{cases}
+                0, & V_{GS} \le V_{TH} \quad \text{(Cut-off)} \\[6pt]
+                \mu_n C_{ox} \dfrac{W}{L} \left[ (V_{GS} - V_{TH})V_{DS} - \dfrac{1}{2}V_{DS}^2 \right](1 + \lambda V_{DS}), & V_{DS} < V_{GS} - V_{TH} \quad \text{(Linear / Triode)} \\[10pt]
+                \dfrac{1}{2} \mu_n C_{ox} \dfrac{W}{L} (V_{GS} - V_{TH})^2 (1 + \lambda V_{DS}), & V_{DS} \ge V_{GS} - V_{TH} \quad \text{(Saturation)}
+                \end{cases}
+                $$
+              </div>
+
+              <!-- Interactive MOSFET I-V Plotter -->
+              <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-base font-bold text-white">Interactive nMOS $I_D - V_{DS}$ Curve Explorer</h3>
+                    <p class="text-xs text-slate-400">Adjust $V_{GS}$ and $W/L$ ratio to observe Triode-to-Saturation pinch-off.</p>
+                  </div>
+                  <span id="mos-readout" class="font-mono text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-300 border border-blue-500/30">
+                    Id(sat) = 1.44 mA
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                  <div class="space-y-4">
+                    <div>
+                      <label class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                        <span>Gate-Source Voltage ($V_{GS}$)</span>
+                        <span id="vgs-val" class="font-mono text-blue-400">1.20 V</span>
+                      </label>
+                      <input id="vgs-slider" type="range" min="0.4" max="1.8" step="0.05" value="1.2" class="w-full accent-blue-500 cursor-pointer" />
+                    </div>
+                    <div>
+                      <label class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                        <span>Aspect Ratio ($W/L$)</span>
+                        <span id="wl-val" class="font-mono text-emerald-400">10</span>
+                      </label>
+                      <input id="wl-slider" type="range" min="2" max="25" step="1" value="10" class="w-full accent-emerald-500 cursor-pointer" />
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-mono bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                      Fixed: $V_{TH} = 0.40\text{ V}$, $\mu_n C_{ox} = 200\,\mu\text{A/V}^2$, $\lambda = 0.05\text{ V}^{-1}$
+                    </div>
+                  </div>
+                  <div class="md:col-span-2 bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <svg id="mos-iv-svg" viewBox="0 0 420 200" class="w-full h-44"></svg>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 2.4: MOSFET Scaling & Short Geometry Effects -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-mono text-xs font-bold flex items-center justify-center">2.4</span>
+                MOSFET Scaling & Short-Geometry Effects (Qualitative)
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                To increase transistor density and switching speed, device dimensions ($W, L, t_{ox}$) are scaled down by a factor $S > 1$. Under <strong>Dennard (Constant-Field) Scaling</strong>, voltages and dimensions scale by $1/S$ while doping increases by $S$, keeping electric fields constant and reducing power-delay product by $1/S^3$. Under <strong>Constant-Voltage Scaling</strong>, $V_{DD}$ stays fixed, causing lateral/vertical electric fields to rise sharply.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <h4 class="font-bold text-sm text-rose-900 mb-1">1. Velocity Saturation</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    At high lateral electric fields ($E > E_c \approx 1.5\text{ V/}\mu\text{m}$), carrier drift velocity saturates at $v_{\text{sat}} \approx 10^7\text{ cm/s}$. Saturation current becomes linearly proportional to $(V_{GS}-V_{TH})$ rather than quadratic: $I_{D,\text{sat}} \propto W C_{ox} v_{\text{sat}} (V_{GS}-V_{TH})$.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                  <h4 class="font-bold text-sm text-amber-900 mb-1">2. Drain-Induced Barrier Lowering (DIBL)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    In short channels, the drain depletion region encroaches toward the source, lowering the potential barrier for electron injection and causing $V_{TH}$ to decrease as $V_{DS}$ increases.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                  <h4 class="font-bold text-sm text-indigo-900 mb-1">3. $V_{TH}$ Roll-Off (Charge Sharing)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Source and drain depletion regions share a significant fraction of the channel depletion charge, reducing the gate voltage required to invert the channel as $L$ shrinks.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-200">
+                  <h4 class="font-bold text-sm text-purple-900 mb-1">4. Hot-Carrier Effects & Subthreshold Leakage</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    High drain fields accelerate "hot" electrons capable of tunneling into the gate oxide, permanently shifting $V_{TH}$. Meanwhile, lowering $V_{TH}$ exponentially increases off-state subthreshold leakage ($I_{\text{sub}} \propto e^{(V_{GS}-V_{TH})/nV_T}$).
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#module-1" data-route="module-1" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Module 1: VLSI Methodology
+              </a>
+              <a href="#module-3" data-route="module-3" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                Next: Module 3 (Inverter DC & Switching) →
+              </a>
+            </div>
+          </div>
+        `
+      },
+
+      'module-3': {
+        title: 'Module 3: Inverter DC and Switching Characteristics',
+        breadcrumb: 'Home / Module 3: Inverter DC & Switching',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold">MODULE 03</span>
+                <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Course Outcome: CO3</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Inverter DC and Switching Characteristics</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                The static CMOS inverter is the fundamental building block of digital logic. Here we analyze its voltage transfer characteristic, noise immunity, transient switching speed, power dissipation components, and wire interconnect models.
+              </p>
+            </div>
+
+            <!-- Section 3.1: Noise Margins & CMOS Inverter DC VTC -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-xs font-bold flex items-center justify-center">3.1</span>
+                Inverter Noise Margins & CMOS VTC Analysis
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                <strong>Noise Margins</strong> quantify the maximum spurious noise voltage that an inverter can tolerate at its input while still producing a valid logic output. Critical unity-gain points ($dV_{\text{out}}/dV_{\text{in}} = -1$) define $V_{IL}$ and $V_{IH}$.
+              </p>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">High & Low Noise Margins and Switching Threshold ($V_M$)</div>
+                $$ NM_H = V_{OH} - V_{IH}, \qquad NM_L = V_{IL} - V_{OL} $$
+                $$ V_M = \frac{V_{DD} - |V_{THp}| + V_{THn}\sqrt{k_n / k_p}}{1 + \sqrt{k_n / k_p}}, \quad \text{where } k_n = \mu_n C_{ox}\frac{W_n}{L_n}, \; k_p = \mu_p C_{ox}\frac{W_p}{L_p} $$
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm rounded-xl overflow-hidden border border-slate-200">
+                  <thead class="bg-slate-900 text-white">
+                    <tr>
+                      <th class="p-3">VTC Region</th>
+                      <th class="p-3">Input Condition</th>
+                      <th class="p-3">nMOS State</th>
+                      <th class="p-3">pMOS State</th>
+                      <th class="p-3">Output $V_{\text{out}}$</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-3 font-semibold">Region I</td>
+                      <td class="p-3 font-mono">$V_{\text{in}} < V_{THn}$</td>
+                      <td class="p-3 text-slate-500">Cut-off</td>
+                      <td class="p-3 text-emerald-700 font-medium">Linear</td>
+                      <td class="p-3 font-mono">$V_{OH} = V_{DD}$</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold">Region II</td>
+                      <td class="p-3 font-mono">$V_{THn} \le V_{\text{in}} < V_M$</td>
+                      <td class="p-3 text-blue-700 font-medium">Saturation</td>
+                      <td class="p-3 text-emerald-700 font-medium">Linear</td>
+                      <td class="p-3">High transition</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold">Region III</td>
+                      <td class="p-3 font-mono">$V_{\text{in}} \approx V_M$</td>
+                      <td class="p-3 text-blue-700 font-medium">Saturation</td>
+                      <td class="p-3 text-blue-700 font-medium">Saturation</td>
+                      <td class="p-3">Sharp drop ($V_M$)</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold">Region IV</td>
+                      <td class="p-3 font-mono">$V_M < V_{\text{in}} \le V_{DD}-|V_{THp}|$</td>
+                      <td class="p-3 text-emerald-700 font-medium">Linear</td>
+                      <td class="p-3 text-blue-700 font-medium">Saturation</td>
+                      <td class="p-3">Low transition</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold">Region V</td>
+                      <td class="p-3 font-mono">$V_{\text{in}} > V_{DD}-|V_{THp}|$</td>
+                      <td class="p-3 text-emerald-700 font-medium">Linear</td>
+                      <td class="p-3 text-slate-500">Cut-off</td>
+                      <td class="p-3 font-mono">$V_{OL} = 0\text{ V}$</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Section 3.2: Delay Time Definitions & Super Buffer -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-xs font-bold flex items-center justify-center">3.2</span>
+                Propagation Delay Estimation & Super Buffers
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Propagation delay is measured between the 50% transition points of the input and output waveforms. Using the first-order switch-resistor model ($R_{\text{eq}}$), charging or discharging a load capacitance $C_L$ yields:
+              </p>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Propagation Delay & Optimal Tapered Super-Buffer Chain</div>
+                $$ t_{pHL} = \ln(2)\, R_{\text{eqn}} C_L \approx 0.69\, R_{\text{eqn}} C_L, \qquad t_{pLH} \approx 0.69\, R_{\text{eqp}} C_L, \qquad t_p = \frac{t_{pHL} + t_{pLH}}{2} $$
+                $$ N_{\text{opt}} = \ln\left(\frac{C_L}{C_{\text{in}}}\right) \quad \text{with per-stage tapering factor } u = \left(\frac{C_L}{C_{\text{in}}}\right)^{1/N} \approx e \approx 2.72 \text{ (or } 3\text{–}4 \text{ with parasitics)} $$
+              </div>
+
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong>Super Buffer:</strong> When driving a large off-chip or global bus capacitance ($C_L \gg C_{\text{in}}$), a single minimum-sized inverter suffers huge delay. A <em>Super Buffer</em> (or exponentially tapered inverter chain) progressively scales transistor widths by factor $u$ per stage to minimize total path delay.
+              </p>
+            </section>
+
+            <!-- Section 3.3: Power Dissipation in CMOS -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-xs font-bold flex items-center justify-center">3.3</span>
+                Power Dissipation in CMOS Circuits
+              </h2>
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Total CMOS Power Dissipation</div>
+                $$ P_{\text{total}} = P_{\text{dynamic}} + P_{\text{short-circuit}} + P_{\text{static}} = \alpha_{0\to 1} C_L V_{DD}^2 f_{\text{clk}} + I_{\text{sc}} V_{DD} + I_{\text{leak}} V_{DD} $$
+              </div>
+              <ul class="list-disc list-inside text-sm text-slate-700 space-y-1.5">
+                <li><strong>Dynamic Switching Power ($\alpha_{0\to 1} C_L V_{DD}^2 f_{\text{clk}}$):</strong> Energy consumed charging $C_L$ to $V_{DD}$ ($\frac{1}{2}C_L V_{DD}^2$ dissipated in pMOS during pull-up, $\frac{1}{2}C_L V_{DD}^2$ dissipated in nMOS during pull-down), scaled by switching activity factor $\alpha_{0\to 1}$.</li>
+                <li><strong>Short-Circuit Power ($I_{\text{sc}} V_{DD}$):</strong> Direct current spike flowing from $V_{DD}$ to GND during finite input rise/fall times when $V_{THn} < V_{\text{in}} < V_{DD} - |V_{THp}|$.</li>
+                <li><strong>Static Leakage Power ($I_{\text{leak}} V_{DD}$):</strong> Subthreshold conduction, reverse-biased junction leakage, and gate-oxide tunneling in idle state.</li>
+              </ul>
+            </section>
+
+            <!-- Section 3.4: Interconnect Parameters & Lumped/Distributed RC Models -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-xs font-bold flex items-center justify-center">3.4</span>
+                Interconnect Parameters ($R, C, L$) & Lumped vs. Distributed $RC$ Models
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                In modern VLSI chips, wire parasitics often dominate gate delay. A wire of length $L$, width $W$, thickness $t$, and sheet resistance $R_\square = \rho / t$ exhibits resistance $R = R_\square \frac{L}{W}$, parallel-plate + fringing + coupling capacitance $C$, and self/mutual inductance $L_{\text{int}}$ (critical at GHz clock edges when $t_r < 2\sqrt{L_{\text{int}} C}$).
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-2">Lumped $RC$ Model (Pessimistic)</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mb-2">
+                    Lumps total wire resistance $R_{\text{wire}} = rL$ and capacitance $C_{\text{wire}} = cL$ into a single node, overestimating delay by $2\times$:
+                  </p>
+                  <div class="font-mono text-xs bg-white p-3 rounded-lg border border-slate-200">
+                    $$ t_{pd,\text{lumped}} = 0.69\, R_{\text{wire}} C_{\text{wire}} = 0.69\, r c L^2 $$
+                  </div>
+                </div>
+                <div class="p-5 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                  <h4 class="font-bold text-sm text-emerald-900 mb-2">Distributed $RC$ Model (Elmore Delay)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 mb-2">
+                    Models the wire as $N \to \infty$ differential $\Delta R, \Delta C$ segments. Delay scales quadratically with length $L$ (mitigated via repeater insertion):
+                  </p>
+                  <div class="font-mono text-xs bg-white p-3 rounded-lg border border-emerald-200">
+                    $$ t_{pd,\text{dist}} = 0.38\, R_{\text{wire}} C_{\text{wire}} = 0.38\, r c L^2 $$
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#module-2" data-route="module-2" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Module 2: MOSFETs
+              </a>
+              <a href="#module-4" data-route="module-4" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                Next: Module 4 (Combinational CMOS) →
+              </a>
+            </div>
+          </div>
+        `
+      },
+
+      'module-4': {
+        title: 'Module 4: CMOS Combinational Circuits',
+        breadcrumb: 'Home / Module 4: CMOS Combinational Circuits',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-amber-600 text-white font-mono text-xs font-bold">MODULE 04</span>
+                <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">Course Outcome: CO4</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">CMOS Combinational Circuits</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Complementary static CMOS gates combine a pMOS Pull-Up Network (PUN) and an nMOS Pull-Down Network (PDN) in topological duality. We cover gate sizing, complex AOI/OAI logic, Logical Effort optimization, pass-transistor/transmission-gate logic, and physical stick diagrams.
+              </p>
+            </div>
+
+            <!-- Section 4.1: CMOS NAND & NOR Sizing + Complex Logic -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono text-xs font-bold flex items-center justify-center">4.1</span>
+                CMOS NAND, NOR Sizing & Complex Logic Circuits
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Because hole mobility is roughly half to one-third of electron mobility ($\mu_n / \mu_p \approx 2\text{ to }3$), a unit symmetric inverter uses $(W/L)_n = 1$ and $(W/L)_p = 2$. To match the worst-case pull-up and pull-down resistance of a unit inverter:
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">2-Input CMOS NAND ($Y = \overline{A \cdot B}$)</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Two nMOS transistors are in <strong>series</strong> (each sized $2\times$ so $R_{\text{eq}} = R_n/2 + R_n/2 = R_n$), while two pMOS transistors are in <strong>parallel</strong> (each sized $2\times$ for worst-case single-branch pull-up). NAND is preferred over NOR in CMOS due to lower input capacitance.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">2-Input CMOS NOR ($Y = \overline{A + B}$)</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Two nMOS transistors are in <strong>parallel</strong> (each sized $1\times$), while two pMOS transistors are in <strong>series</strong> (each must be sized $4\times$ so $R_{\text{eq}} = R_p/2 + R_p/2 = R_p$), resulting in high input capacitance.
+                  </p>
+                </div>
+              </div>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Complex CMOS Gate Synthesis (Duality Principle)</div>
+                $$ \text{Example AOI21: } F = \overline{(A \cdot B) + C} \implies \text{PDN: } (A \text{ series } B) \parallel C, \quad \text{PUN: } (A \parallel B) \text{ series } C $$
+              </div>
+            </section>
+
+            <!-- Section 4.2: Logical Effort & Interactive Calculator -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono text-xs font-bold flex items-center justify-center">4.2</span>
+                Method of Logical Effort
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Logical effort normalizes gate delay to the intrinsic delay $\tau$ of a minimum-sized inverter ($d_{\text{abs}} = \tau \cdot d$). The normalized stage delay $d$ is decomposed into <strong>effort delay</strong> ($f = gh$) and <strong>parasitic delay</strong> ($p$):
+              </p>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Logical Effort Stage & Multi-Stage Path Equations</div>
+                $$ d = f + p = g \cdot h + p, \qquad g = \frac{C_{\text{in,gate}}}{C_{\text{in,inv}}}, \qquad h = \frac{C_{\text{out}}}{C_{\text{in}}} $$
+                $$ F = G \cdot B \cdot H = \prod g_i \cdot \prod b_i \cdot \frac{C_{\text{load}}}{C_{\text{in,1}}}, \qquad f^* = F^{1/N}, \qquad D_{\min} = N F^{1/N} + \sum_{i=1}^{N} p_i $$
+              </div>
+
+              <!-- Interactive Logical Effort Calculator -->
+              <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800">
+                <h3 class="text-base font-bold text-white mb-1">Interactive Path Logical Effort Optimizer</h3>
+                <p class="text-xs text-slate-400 mb-4">Compute optimal stage effort $f^*$ and minimum normalized path delay $D_{\min}$.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Stages ($N$)</label>
+                    <input id="le-n" type="number" min="1" max="10" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Path Logical Effort ($G$)</label>
+                    <input id="le-g" type="number" step="0.1" min="0.5" value="2.22" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Electrical Effort ($H$)</label>
+                    <input id="le-h" type="number" step="1" min="1" value="12" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Total Parasitics ($\sum p_i$)</label>
+                    <input id="le-p" type="number" step="0.5" min="0" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-sm" />
+                  </div>
+                </div>
+                <div id="le-output" class="grid grid-cols-3 gap-3 text-center bg-slate-950 p-3.5 rounded-xl border border-slate-800 font-mono text-xs sm:text-sm">
+                  <!-- Updated via JS -->
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 4.3: Pass Transistor & CMOS Transmission Gate Logic -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono text-xs font-bold flex items-center justify-center">4.3</span>
+                Pass Transistor Logic (PTL) & CMOS Transmission Gate (TG)
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">NMOS & PMOS Pass Transistors</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    An nMOS pass transistor passes a <strong>strong '0'</strong> ($0\text{ V}$) but a <strong>weak '1'</strong> degraded by one threshold drop: $V_{\text{out,max}} = V_{DD} - V_{Tn}$ (due to pinch-off when $V_{GS} = V_{DD} - V_{\text{out}} = V_{Tn}$). Conversely, a pMOS passes a <strong>strong '1'</strong> ($V_{DD}$) and a <strong>weak '0'</strong> ($|V_{Tp}|$).
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
+                  <h4 class="font-bold text-sm text-amber-900 mb-1">CMOS Transmission Gate (TG)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Places an nMOS and pMOS in parallel controlled by complementary clocks ($C$ and $\overline{C}$). Provides full rail-to-rail swing ($0\text{ V}$ to $V_{DD}$) with low, nearly constant effective resistance $R_{\text{TG}} = R_n \parallel R_p$ across the entire voltage range. Ideal for 2:1 MUXes and XOR gates.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 4.4: Stick Diagrams & Layout -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono text-xs font-bold flex items-center justify-center">4.4</span>
+                Stick Diagrams & Physical Layout (Euler Path Method)
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                A <strong>Stick Diagram</strong> is a topological layout abstraction using color-coded lines to represent fabrication mask layers without exact geometric dimensions: <span class="text-blue-600 font-semibold">Metal-1 (Blue)</span>, <span class="text-red-600 font-semibold">Polysilicon Gate (Red)</span>, <span class="text-emerald-600 font-semibold">n-Diffusion (Green)</span>, <span class="text-amber-600 font-semibold">p-Diffusion (Yellow/Orange)</span>, and <strong>Contacts (Black ×)</strong>. Finding a common <strong>Euler Path</strong> in the PUN and PDN graphs enables uninterrupted diffusion strips without area-consuming breaks.
+              </p>
+
+              <!-- SVG Stick Diagram of CMOS 2-Input NAND -->
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Figure 4.1: Color-Coded Stick Diagram of a CMOS 2-Input NAND Gate</div>
+                <svg viewBox="0 0 560 220" class="w-full max-w-xl mx-auto h-auto">
+                  <!-- VDD & GND Metal-1 Rails -->
+                  <line x1="40" y1="25" x2="520" y2="25" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+                  <text x="15" y="29" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1d4ed8">VDD</text>
+                  <line x1="40" y1="195" x2="520" y2="195" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+                  <text x="15" y="199" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1d4ed8">GND</text>
+
+                  <!-- p-Diffusion Strip (Amber) -->
+                  <line x1="120" y1="65" x2="420" y2="65" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                  <text x="435" y="69" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#b45309">p-Diff (PUN)</text>
+
+                  <!-- n-Diffusion Strip (Green) -->
+                  <line x1="120" y1="155" x2="420" y2="155" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+                  <text x="435" y="159" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#047857">n-Diff (PDN)</text>
+
+                  <!-- Polysilicon Gates A and B (Red) -->
+                  <line x1="200" y1="42" x2="200" y2="178" stroke="#dc2626" stroke-width="4"/>
+                  <text x="200" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#b91c1c">In A</text>
+                  <line x1="340" y1="42" x2="340" y2="178" stroke="#dc2626" stroke-width="4"/>
+                  <text x="340" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#b91c1c">In B</text>
+
+                  <!-- Metal Straps to VDD, GND, and Output Y -->
+                  <line x1="140" y1="25" x2="140" y2="65" stroke="#2563eb" stroke-width="4"/>
+                  <line x1="400" y1="25" x2="400" y2="65" stroke="#2563eb" stroke-width="4"/>
+                  <line x1="140" y1="155" x2="140" y2="195" stroke="#2563eb" stroke-width="4"/>
+
+                  <!-- Output Y Strap connecting middle of p-Diff and right of n-Diff -->
+                  <polyline points="270,65 270,110 400,110 400,155" fill="none" stroke="#2563eb" stroke-width="4"/>
+                  <line x1="400" y1="110" x2="480" y2="110" stroke="#2563eb" stroke-width="4"/>
+                  <text x="490" y="114" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d4ed8">Out Y</text>
+
+                  <!-- Contacts -->
+                  <rect x="135" y="60" width="10" height="10" fill="#0f172a"/>
+                  <rect x="265" y="60" width="10" height="10" fill="#0f172a"/>
+                  <rect x="395" y="60" width="10" height="10" fill="#0f172a"/>
+                  <rect x="135" y="150" width="10" height="10" fill="#0f172a"/>
+                  <rect x="395" y="150" width="10" height="10" fill="#0f172a"/>
+                </svg>
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#module-3" data-route="module-3" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Module 3: Inverter DC
+              </a>
+              <a href="#module-5" data-route="module-5" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                Next: Module 5 (Dynamic & Sequential) →
+              </a>
+            </div>
+          </div>
+        `
+      },
+
+      'module-5': {
+        title: 'Module 5: High-Performance CMOS & Sequential Logic Circuits',
+        breadcrumb: 'Home / Module 5: Dynamic & Sequential Logic',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-purple-600 text-white font-mono text-xs font-bold">MODULE 05</span>
+                <span class="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-semibold border border-purple-200">Course Outcome: CO5</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">High-Performance CMOS & Sequential Logic Circuits</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Static CMOS requires $2N$ transistors for an $N$-input gate, introducing large pMOS capacitive loading. High-performance dynamic logic reduces transistor count to $N+2$, while sequential elements store state across clock cycles.
+              </p>
+            </div>
+
+            <!-- Section 5.1: Dynamic Logic Concept -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-mono text-xs font-bold flex items-center justify-center">5.1</span>
+                Dynamic Logic Concept & Signal Integrity Challenges
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                A dynamic CMOS gate replaces the bulky pMOS PUN with a single clocked precharge pMOS transistor and adds a clocked footer nMOS transistor in series with the nMOS PDN:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-sm text-purple-900 mb-1">1. Precharge Phase ($\text{CLK} = 0$)</div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    The precharge pMOS turns ON and charges the output capacitance $C_L$ to $V_{DD}$, while the footer nMOS is OFF to prevent short-circuit current.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-sm text-purple-900 mb-1">2. Evaluation Phase ($\text{CLK} = 1$)</div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Precharge pMOS turns OFF and footer nMOS turns ON. Depending on inputs, $C_L$ either discharges to GND ($0$) or stays high ($1$) via dynamic charge storage.
+                  </p>
+                </div>
+              </div>
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Charge-Sharing Voltage Drop ($\Delta V_{\text{out}}$)</div>
+                $$ \Delta V_{\text{out}} = -V_{DD} \left( \frac{C_a}{C_a + C_L} \right) \quad \text{(mitigated by weak pMOS keeper transistor)} $$
+              </div>
+              <p class="text-sm text-slate-700">
+                <strong>Cascading Problem:</strong> Directly cascading two dynamic stages fails because during evaluation, the first stage's output starts at $V_{DD}$ and may erroneously discharge the second stage before the first stage finishes evaluating.
+              </p>
+            </section>
+
+            <!-- Section 5.2: Synchronous Dynamic Logic (Domino & NORA) -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-mono text-xs font-bold flex items-center justify-center">5.2</span>
+                Synchronous Dynamic Logic: Domino & NORA CMOS
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-5 rounded-xl bg-purple-50/60 border border-purple-200">
+                  <h4 class="font-bold text-base text-purple-950 mb-1">Domino CMOS Logic</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Places a static CMOS inverter after every dynamic n-block. During precharge ($\text{CLK}=0$), the dynamic node is $1$ so the inverter output is $0$ (turning OFF all downstream nMOS inputs). During evaluation ($\text{CLK}=1$), outputs only make monotonic $0 \to 1$ transitions, triggering a chain reaction like falling dominoes. (Limited to non-inverting logic).
+                  </p>
+                </div>
+                <div class="p-5 rounded-xl bg-indigo-50/60 border border-indigo-200">
+                  <h4 class="font-bold text-base text-indigo-950 mb-1">NORA (No-Race) CMOS Logic</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Alternates n-type dynamic blocks (evaluated on $\text{CLK}=1$) and p-type dynamic blocks (evaluated on $\overline{\text{CLK}}=0$) without static inverters between stages, followed by a clocked $C^2\text{MOS}$ latch to eliminate clock-skew race conditions.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 5.3: Bistable Circuit, SR Latch, Clocked Latch & Flip-Flops -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-mono text-xs font-bold flex items-center justify-center">5.3</span>
+                Bistable Circuits, SR Latches, Clocked Latches & Flip-Flops
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                A <strong>Bistable Circuit</strong> connects two inverters in a positive-feedback loop ($A_v > 1$ at the metastable point $V_M$), yielding two stable states ($Q=0$ and $Q=1$) on the voltage butterfly curve.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">SR Latch (NOR / NAND)</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Cross-coupled NOR gates with Set ($S$) and Reset ($R$) inputs. $S=1, R=0 \implies Q=1$; $S=0, R=1 \implies Q=0$; $S=0, R=0$ holds state; $S=1, R=1$ is forbidden ($Q=\overline{Q}=0$).
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">Clocked D-Latch (Level-Sensitive)</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Uses a transmission-gate multiplexer. Transparent ($Q = D$) when $\text{CLK} = 1$, and holds $Q$ via regenerative feedback when $\text{CLK} = 0$.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-sm text-slate-900 mb-1">Master-Slave Edge-Triggered FF</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Cascades a negative-level Master latch and a positive-level Slave latch to sample $D$ strictly on the rising edge of $\text{CLK}$.
+                  </p>
+                </div>
+              </div>
+
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Sequential Timing Constraints (Max Clock Frequency & Hold Check)</div>
+                $$ T_{\text{clk}} \ge t_{c-q} + t_{\text{logic,max}} + t_{\text{setup}} + t_{\text{skew}}, \qquad t_{c-q} + t_{\text{logic,min}} \ge t_{\text{hold}} + t_{\text{skew}} $$
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#module-4" data-route="module-4" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Module 4: Combinational CMOS
+              </a>
+              <a href="#module-6" data-route="module-6" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                Next: Module 6 (VLSI Subsystems) →
+              </a>
+            </div>
+          </div>
+        `
+      },
+
+      'module-6': {
+        title: 'Module 6: VLSI Subsystem Design',
+        breadcrumb: 'Home / Module 6: VLSI Subsystem Design',
+        render: () => `
+          <div class="space-y-8">
+            <!-- Module Header -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold">MODULE 06</span>
+                <span class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold border border-rose-200">Course Outcome: CO6</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">VLSI Subsystem Design</h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Complex SoCs are built from structured datapath and memory subsystems. In this final module, we examine structured design principles, Full Adder topologies, parallel Multipliers, and the 6-Transistor (6T) SRAM cell.
+              </p>
+            </div>
+
+            <!-- Section 6.1: Approach to Digital System Design -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono text-xs font-bold flex items-center justify-center">6.1</span>
+                Structured Approach to Digital System Design
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                To manage multi-million transistor complexity, VLSI datapath designers apply structured bit-slice layout techniques—aligning data signals horizontally across bit positions and routing control/clock lines vertically—to maximize density, match wire loads, and simplify physical verification.
+              </p>
+            </section>
+
+            <!-- Section 6.2: Full Adders (CMOS, Transmission Gate, Pass Transistor) -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono text-xs font-bold flex items-center justify-center">6.2</span>
+                1-Bit Full Adder Implementations (CMOS, TG, PTL)
+              </h2>
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Full Adder Boolean & Propagate/Generate Formulations</div>
+                $$ S = A \oplus B \oplus C_{\text{in}} = P \oplus C_{\text{in}}, \qquad C_{\text{out}} = AB + C_{\text{in}}(A \oplus B) = G + P C_{\text{in}} $$
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm rounded-xl overflow-hidden border border-slate-200">
+                  <thead class="bg-slate-900 text-white">
+                    <tr>
+                      <th class="p-3">Adder Topology</th>
+                      <th class="p-3">Transistor Count</th>
+                      <th class="p-3">Key Architectural Features</th>
+                      <th class="p-3">Trade-offs</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Static Complementary CMOS (Mirror Adder)</td>
+                      <td class="p-3 font-mono">28T</td>
+                      <td class="p-3">Generates $\overline{C_{\text{out}}}$ first and reuses it to compute $\overline{S}$ with symmetric PUN/PDN.</td>
+                      <td class="p-3">High noise immunity, rail-to-rail swing, higher input capacitance.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Transmission Gate (TG) Full Adder</td>
+                      <td class="p-3 font-mono">20T</td>
+                      <td class="p-3">Uses TG-based XOR/XNOR for $P = A \oplus B$ and a TG 2:1 MUX to select $C_{\text{out}}$.</td>
+                      <td class="p-3">Full voltage swing, equal Sum & Carry delays, needs buffered outputs in long chains.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-slate-900">Pass Transistor Logic (CPL) Adder</td>
+                      <td class="p-3 font-mono">18T–22T</td>
+                      <td class="p-3">Complementary nMOS pass networks with cross-coupled pMOS level-restoring inverters.</td>
+                      <td class="p-3">Very fast differential switching, requires complementary inputs ($A, \overline{A}$).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Section 6.3: Multipliers -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono text-xs font-bold flex items-center justify-center">6.3</span>
+                Digital Multipliers (Array & Carry-Save Architectures)
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                An $N \times N$ binary multiplication computes $N^2$ partial products $P_{i,j} = A_i \cdot B_j$ using AND gates and sums them across $N$ rows:
+              </p>
+              <div class="equation-box">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Binary Product Summation & Carry-Save Multiplier Delay</div>
+                $$ P = \left(\sum_{i=0}^{N-1} A_i 2^i\right) \left(\sum_{j=0}^{N-1} B_j 2^j\right) = \sum_{i=0}^{N-1}\sum_{j=0}^{N-1} (A_i B_j) 2^{i+j}, \qquad t_{\text{mult,CSA}} \approx (N-1)t_{\text{carry}} + t_{\text{merge}} $$
+              </div>
+              <p class="text-sm text-slate-700">
+                <strong>Carry-Save Array Multiplier:</strong> Instead of propagating carries horizontally across every row, each Full Adder passes its carry diagonally downward to the next row, deferring horizontal carry propagation to a single fast vector-merging adder at the bottom. Radix-4 Booth encoding further halves the number of partial product rows.
+              </p>
+            </section>
+
+            <!-- Section 6.4: 6T SRAM Cell -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-5">
+              <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-mono text-xs font-bold flex items-center justify-center">6.4</span>
+                6-Transistor (6T) SRAM Cell Architecture & Sizing
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                A 6T SRAM cell stores 1 bit of data using two cross-coupled CMOS inverters ($M_1/M_2$ and $M_3/M_4$) connected to differential bitlines ($BL$ and $\overline{BL}$) through two nMOS access transistors ($M_5$ and $M_6$) controlled by the Wordline ($WL$).
+              </p>
+
+              <!-- SVG 6T SRAM Schematic -->
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 overflow-x-auto">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Figure 6.1: Standard 6-Transistor (6T) CMOS SRAM Bitcell</div>
+                <svg viewBox="0 0 580 230" class="w-full max-w-xl mx-auto h-auto">
+                  <!-- Bitlines BL and BLB -->
+                  <line x1="70" y1="20" x2="70" y2="210" stroke="#2563eb" stroke-width="3"/>
+                  <text x="52" y="32" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d4ed8">BL</text>
+                  <line x1="510" y1="20" x2="510" y2="210" stroke="#2563eb" stroke-width="3"/>
+                  <text x="520" y="32" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d4ed8">BL'</text>
+
+                  <!-- Wordline WL -->
+                  <line x1="90" y1="60" x2="490" y2="60" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+                  <text x="290" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#b91c1c">Wordline (WL)</text>
+
+                  <!-- Access Transistors M5 and M6 -->
+                  <rect x="105" y="95" width="60" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                  <text x="135" y="117" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1e3a8a">M5 (Ax)</text>
+                  <line x1="70" y1="113" x2="105" y2="113" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="135" y1="60" x2="135" y2="95" stroke="#dc2626" stroke-width="2"/>
+
+                  <rect x="415" y="95" width="60" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                  <text x="445" y="117" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1e3a8a">M6 (Ax)</text>
+                  <line x1="475" y1="113" x2="510" y2="113" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="445" y1="60" x2="445" y2="95" stroke="#dc2626" stroke-width="2"/>
+
+                  <!-- Storage Nodes Q and QB -->
+                  <line x1="165" y1="113" x2="220" y2="113" stroke="#0f172a" stroke-width="2"/>
+                  <circle cx="195" cy="113" r="4" fill="#0f172a"/>
+                  <text x="195" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">Q</text>
+
+                  <line x1="360" y1="113" x2="415" y2="113" stroke="#0f172a" stroke-width="2"/>
+                  <circle cx="385" cy="113" r="4" fill="#0f172a"/>
+                  <text x="385" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">Q'</text>
+
+                  <!-- Cross-coupled Inverters Box -->
+                  <rect x="220" y="78" width="140" height="110" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+                  <text x="290" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Cross-Coupled</text>
+                  <text x="290" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">CMOS Inverters</text>
+                  <text x="290" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Pull-Down: M1, M3</text>
+                  <text x="290" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#334155">Pull-Up: M2, M4</text>
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                  <h4 class="font-bold text-sm text-emerald-950 mb-1">1. Read Stability (Cell Ratio, $CR$)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Both $BL$ and $\overline{BL}$ are precharged to $V_{DD}$ before asserting $WL=1$. If $Q=0$, $M_1$ must sink current from $M_5$ so $V_Q$ stays below $V_{THn}$ of the opposite inverter (preventing destructive read):
+                  </p>
+                  <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-emerald-200 mt-2">
+                    $$ CR = \frac{(W/L)_{M1}}{(W/L)_{M5}} > 1.2 \text{ to } 1.8 $$
+                  </div>
+                </div>
+                <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <h4 class="font-bold text-sm text-rose-950 mb-1">2. Write-Ability (Pull-Up Ratio, $PR$)</h4>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    To write $0$ into a cell storing $Q=1$, $BL$ is driven to $0\text{ V}$ and $WL=1$. Access nMOS $M_5$ must overpower pull-up pMOS $M_2$ to pull $V_Q$ below $V_{THn}$:
+                  </p>
+                  <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-rose-200 mt-2">
+                    $$ PR = \frac{(W/L)_{M2}}{(W/L)_{M5}} < 1.0 \text{ to } 1.8 $$
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom Module Navigation -->
+            <div class="flex items-center justify-between pt-2">
+              <a href="#module-5" data-route="module-5" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition-colors">
+                ← Module 5: Dynamic & Sequential
+              </a>
+              <a href="#home" data-route="home" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors">
+                Back to Course Index ↑
+              </a>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    /**
+     * Render Math Equations safely using KaTeX auto-render
+     */
+    function renderMathInContainer(container) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /**
+     * Interactive Widget Initializers (called after a sub-page renders)
+     */
+    function initInteractiveWidgets(route) {
+      // Module 1: ASIC vs. FPGA Break-Even Volume Calculator
+      if (route === 'module-1') {
+        const nreSlider = document.getElementById('asic-nre-slider');
+        const asicUnitSlider = document.getElementById('asic-unit-slider');
+        const fpgaUnitSlider = document.getElementById('fpga-unit-slider');
+        const nreVal = document.getElementById('asic-nre-val');
+        const asicUnitVal = document.getElementById('asic-unit-val');
+        const fpgaUnitVal = document.getElementById('fpga-unit-val');
+        const readout = document.getElementById('be-readout');
+        const svg = document.getElementById('breakeven-svg');
+
+        if (!nreSlider || !svg) return;
+
+        const updateBreakEven = () => {
+          const nre = parseFloat(nreSlider.value);
+          const cAsic = parseFloat(asicUnitSlider.value);
+          const cFpga = Math.max(cAsic + 2, parseFloat(fpgaUnitSlider.value));
+
+          nreVal.textContent = `$${nre.toLocaleString()}`;
+          asicUnitVal.textContent = `$${cAsic.toFixed(2)}`;
+          fpgaUnitVal.textContent = `$${cFpga.toFixed(2)}`;
+
+          const nBE = nre / (cFpga - cAsic);
+          readout.textContent = `Break-Even: ${Math.round(nBE).toLocaleString()} units`;
+
+          const w = 420, h = 200;
+          const padL = 48, padR = 18, padT = 18, padB = 28;
+          const plotW = w - padL - padR;
+          const plotH = h - padT - padB;
+
+          const maxN = Math.max(50000, Math.ceil((nBE * 1.6) / 10000) * 10000);
+          const maxCost = Math.max(nre + maxN * cAsic, maxN * cFpga);
+
+          const toX = (n) => padL + (n / maxN) * plotW;
+          const toY = (c) => padT + plotH - (c / maxCost) * plotH;
+
+          const beCost = nBE * cFpga;
+          const beX = toX(nBE);
+          const beY = toY(beCost);
+
+          svg.innerHTML = `
+            <!-- Axes -->
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#475569" stroke-width="1.5"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#475569" stroke-width="1.5"/>
+            <text x="6" y="${padT + 8}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">$${(maxCost / 1e6).toFixed(1)}M</text>
+            <text x="${padL + plotW - 48}" y="${h - 8}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${(maxN / 1000).toFixed(0)}k units</text>
+
+            <!-- FPGA Cost Line (Starts at 0) -->
+            <line x1="${toX(0)}" y1="${toY(0)}" x2="${toX(maxN)}" y2="${toY(maxN * cFpga)}" stroke="#f59e0b" stroke-width="2.5"/>
+            <!-- ASIC Cost Line (Starts at NRE) -->
+            <line x1="${toX(0)}" y1="${toY(nre)}" x2="${toX(maxN)}" y2="${toY(nre + maxN * cAsic)}" stroke="#06b6d4" stroke-width="2.5"/>
+
+            <!-- Break-Even Drop Line & Marker -->
+            <line x1="${beX.toFixed(1)}" y1="${beY.toFixed(1)}" x2="${beX.toFixed(1)}" y2="${padT + plotH}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <circle cx="${beX.toFixed(1)}" cy="${beY.toFixed(1)}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+
+            <!-- Legend -->
+            <text x="${padL + 10}" y="${padT + 12}" fill="#22d3ee" font-size="10" font-family="Inter" font-weight="600">— ASIC (High NRE, Low Unit)</text>
+            <text x="${padL + 10}" y="${padT + 25}" fill="#fbbf24" font-size="10" font-family="Inter" font-weight="600">— FPGA ($0 NRE, High Unit)</text>
+          `;
+        };
+
+        [nreSlider, asicUnitSlider, fpgaUnitSlider].forEach(el => el.addEventListener('input', updateBreakEven));
+        updateBreakEven();
+      }
+
+      // Module 2: MOSFET I-V Plotter
+      if (route === 'module-2') {
+        const vgsSlider = document.getElementById('vgs-slider');
+        const wlSlider = document.getElementById('wl-slider');
+        const vgsVal = document.getElementById('vgs-val');
+        const wlVal = document.getElementById('wl-val');
+        const readout = document.getElementById('mos-readout');
+        const svg = document.getElementById('mos-iv-svg');
+
+        if (!vgsSlider || !svg) return;
+
+        const updatePlot = () => {
+          const vgs = parseFloat(vgsSlider.value);
+          const wl = parseFloat(wlSlider.value);
+          const vth = 0.4;
+          const knPrime = 0.2; // mA/V^2 (200 uA/V^2)
+          const lambda = 0.05;
+
+          vgsVal.textContent = `${vgs.toFixed(2)} V`;
+          wlVal.textContent = `${wl}`;
+
+          const vov = Math.max(0, vgs - vth);
+          const idSat = 0.5 * knPrime * wl * vov * vov;
+          readout.textContent = `Id(sat) = ${idSat.toFixed(2)} mA`;
+
+          const w = 420, h = 200;
+          const padL = 44, padR = 16, padT = 16, padB = 28;
+          const plotW = w - padL - padR;
+          const plotH = h - padT - padB;
+          const maxVds = 1.8;
+          const maxId = 12.0;
+
+          let points = [];
+          for (let i = 0; i <= 60; i++) {
+            const vds = (i / 60) * maxVds;
+            let id = 0;
+            if (vov > 0) {
+              if (vds < vov) {
+                id = knPrime * wl * (vov * vds - 0.5 * vds * vds) * (1 + lambda * vds);
+              } else {
+                id = 0.5 * knPrime * wl * vov * vov * (1 + lambda * vds);
+              }
+            }
+            const x = padL + (vds / maxVds) * plotW;
+            const y = padT + plotH - Math.min(1, id / maxId) * plotH;
+            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+
+          let locus = [];
+          for (let i = 0; i <= 40; i++) {
+            const vds = (i / 40) * 1.4;
+            const id = 0.5 * knPrime * wl * vds * vds * (1 + lambda * vds);
+            const x = padL + (vds / maxVds) * plotW;
+            const y = padT + plotH - Math.min(1, id / maxId) * plotH;
+            locus.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+
+          const satX = padL + (Math.min(maxVds, vov) / maxVds) * plotW;
+          const satY = padT + plotH - Math.min(1, (idSat * (1 + lambda * vov)) / maxId) * plotH;
+
+          svg.innerHTML = `
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#475569" stroke-width="1.5"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#475569" stroke-width="1.5"/>
+            <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${padL + plotW}" y2="${padT + plotH * 0.5}" stroke="#1e293b" stroke-dasharray="4,4"/>
+            <text x="8" y="${padT + 8}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">12mA</text>
+            <text x="8" y="${padT + plotH * 0.5 + 4}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">6mA</text>
+            <text x="${padL + plotW - 32}" y="${h - 8}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Vds(1.8V)</text>
+            <polyline points="${locus.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,4"/>
+            <polyline points="${points.join(' ')}" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="${satX.toFixed(1)}" cy="${satY.toFixed(1)}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="${padL + 10}" y="${padT + 14}" fill="#fbbf24" font-size="10" font-family="Inter">--- Pinch-off (Vds = Vgs - Vth)</text>
+          `;
+        };
+
+        vgsSlider.addEventListener('input', updatePlot);
+        wlSlider.addEventListener('input', updatePlot);
+        updatePlot();
+      }
+
+      // Module 4: Logical Effort Calculator
+      if (route === 'module-4') {
+        const nInput = document.getElementById('le-n');
+        const gInput = document.getElementById('le-g');
+        const hInput = document.getElementById('le-h');
+        const pInput = document.getElementById('le-p');
+        const out = document.getElementById('le-output');
+
+        if (!nInput || !out) return;
+
+        const calcLE = () => {
+          const N = Math.max(1, parseFloat(nInput.value) || 1);
+          const G = Math.max(0.1, parseFloat(gInput.value) || 1);
+          const H = Math.max(0.1, parseFloat(hInput.value) || 1);
+          const P = Math.max(0, parseFloat(pInput.value) || 0);
+
+          const F = G * H;
+          const fStar = Math.pow(F, 1 / N);
+          const dMin = N * fStar + P;
+
+          out.innerHTML = `
+            <div>
+              <div class="text-[11px] text-slate-400">Path Effort (F)</div>
+              <div class="text-amber-400 font-bold text-base">${F.toFixed(2)}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Optimal Stage (f*)</div>
+              <div class="text-emerald-400 font-bold text-base">${fStar.toFixed(2)}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Min Delay (Dmin)</div>
+              <div class="text-blue-400 font-bold text-base">${dMin.toFixed(2)} τ</div>
+            </div>
+          `;
+        };
+
+        [nInput, gInput, hInput, pInput].forEach(el => el.addEventListener('input', calcLE));
+        calcLE();
+      }
+    }
+
+    /**
+     * SPA Hash Router for GitHub Pages Compatibility
+     */
+    function navigateTo(routeKey) {
+      const key = COURSE_PAGES[routeKey] ? routeKey : 'home';
+      const page = COURSE_PAGES[key];
+      const container = document.getElementById('page-container');
+      const breadcrumbs = document.getElementById('breadcrumbs');
+
+      // Update active state in sidebar
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.getAttribute('data-route') === key) {
+          link.classList.add('nav-item-active');
+        } else {
+          link.classList.remove('nav-item-active');
+        }
+      });
+
+      // Update breadcrumbs & page title
+      breadcrumbs.innerHTML = `<span>Digital VLSI Design</span> <span class="text-slate-300">/</span> <span class="text-slate-800 font-semibold">${page.title}</span>`;
+      document.title = `${page.title} | Digital VLSI Design (3 Credits)`;
+
+      // Inject page HTML with subtle entrance animation
+      container.classList.remove('fade-in');
+      void container.offsetWidth;
+      container.innerHTML = page.render();
+      container.classList.add('fade-in');
+
+      // Render LaTeX & initialize interactive widgets
+      renderMathInContainer(container);
+      initInteractiveWidgets(key);
+
+      // Scroll to top smoothly
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Mobile Sidebar Controls
+    const sidebar = document.getElementById('sidebar');
+    const mobileBackdrop = document.getElementById('mobile-backdrop');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    function toggleMobileMenu(forceClose = false) {
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (forceClose || !isClosed) {
+        sidebar.classList.add('-translate-x-full');
+        mobileBackdrop.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        mobileBackdrop.classList.remove('hidden');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      }
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+    mobileBackdrop.addEventListener('click', () => toggleMobileMenu(true));
+
+    // GitHub Pages Modal Controls
+    const ghModal = document.getElementById('gh-modal');
+    const openGhBtn = document.getElementById('open-gh-modal');
+    const closeGhBtn = document.getElementById('close-gh-modal');
+    const doneGhBtn = document.getElementById('done-gh-modal');
+    const copyGhBtn = document.getElementById('copy-gh-steps');
+    const copyStatus = document.getElementById('copy-status');
+
+    openGhBtn.addEventListener('click', () => {
+      ghModal.classList.remove('hidden');
+      ghModal.classList.add('flex');
+      toggleMobileMenu(true);
+    });
+
+    [closeGhBtn, doneGhBtn].forEach(btn => {
+      btn.addEventListener('click', () => {
+        ghModal.classList.add('hidden');
+        ghModal.classList.remove('flex');
+      });
+    });
+
+    copyGhBtn.addEventListener('click', () => {
+      const text = `GitHub Pages Setup:\n1. Create a public GitHub repo (e.g., vlsi-design-course)\n2. Upload this file as index.html\n3. Go to Settings -> Pages -> Deploy from branch 'main' /root\n4. Access your live course site at https://<username>.github.io/vlsi-design-course/`;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      copyStatus.classList.remove('opacity-0');
+      setTimeout(() => copyStatus.classList.add('opacity-0'), 2500);
+    });
+
+    // Listen to hash changes and initial load
+    window.addEventListener('hashchange', () => {
+      const hashRoute = window.location.hash.replace('#', '') || 'home';
+      navigateTo(hashRoute);
+      toggleMobileMenu(true);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initialRoute = window.location.hash.replace('#', '') || 'home';
+      navigateTo(initialRoute);
+    });
+  </script>
+</body>
+</html>
