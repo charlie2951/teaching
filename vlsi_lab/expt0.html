@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-00: Cadence Virtuoso Hands-On | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-00 / Expt-10</span>
+              
+                <a href="expt1.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-01 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-00</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Core Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Hands-on Session on Cadence Virtuoso (NMOS & PMOS Characteristics)
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To study and simulate the output characteristics (ID vs VDS) of NMOS and PMOS transistors in Cadence Virtuoso using the gpdk180 technology library.</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Cadence Virtuoso IC618, Spectre APS Simulator, gpdk180 & analogLib libraries</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Cadence Virtuoso Tutorial: MOS Transistor characteristics simulation</h2>
+                </div>
+                <a href="https://youtu.be/65Gf3D4y9qI" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-600 hover:underline">
+                  Open on YouTube &nearr;
+                </a>
+              </div>
+              <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+                <iframe class="w-full h-full" src="https://www.youtube.com/embed/J2M7MSwbZV0" title="Cadence Virtuoso Tutorial: MOS Transistor characteristics Simulation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            </section>
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3">Metal-Oxide-Semiconductor Field-Effect Transistors (MOSFETs) form the fundamental building blocks of modern CMOS VLSI circuits. Understanding the current-voltage (I-V) relationships of both NMOS and PMOS devices is essential before designing logic gates or analog amplifiers.</p>
+          <p>In an NMOS transistor, when the gate-to-source voltage exceeds the threshold voltage (<strong>V<sub>GS</sub> &gt; V<sub>th</sub></strong>), an inversion channel forms between drain and source. Sweeping the drain-to-source voltage (<strong>V<sub>DS</sub></strong>) reveals two primary operating regions: the <strong>Linear (Triode) region</strong> when V<sub>DS</sub> &lt; (V<sub>GS</sub> &minus; V<sub>th</sub>), and the <strong>Saturation region</strong> when V<sub>DS</sub> &ge; (V<sub>GS</sub> &minus; V<sub>th</sub>), where drain current I<sub>D</sub> becomes nearly constant.</p>
+        
+            </div>
+            
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 0.1: NMOS Characterization Schematic (gpdk180)</p>
+            <svg viewBox="0 0 360 220" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+              <!-- VDD / Drain Source -->
+              <line x1="220" y1="25" x2="220" y2="65" stroke="#0f172a" stroke-width="2"/>
+              <line x1="220" y1="155" x2="220" y2="185" stroke="#0f172a" stroke-width="2"/>
+              <!-- NMOS Symbol -->
+              <line x1="195" y1="85" x2="195" y2="135" stroke="#0284c7" stroke-width="3"/>
+              <line x1="203" y1="82" x2="203" y2="138" stroke="#0284c7" stroke-width="2.5"/>
+              <line x1="203" y1="90" x2="220" y2="90" stroke="#0f172a" stroke-width="2"/>
+              <line x1="220" y1="65" x2="220" y2="90" stroke="#0f172a" stroke-width="2"/>
+              <line x1="203" y1="130" x2="220" y2="130" stroke="#0f172a" stroke-width="2"/>
+              <line x1="220" y1="130" x2="220" y2="155" stroke="#0f172a" stroke-width="2"/>
+              <!-- Arrow on Source -->
+              <polygon points="218,130 211,126 211,134" fill="#0f172a"/>
+              <!-- Bulk connection -->
+              <line x1="203" y1="110" x2="240" y2="110" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="240" y1="110" x2="240" y2="185" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="220" y1="185" x2="240" y2="185" stroke="#0f172a" stroke-width="2"/>
+              <!-- Gate wire & VGS source -->
+              <line x1="90" y1="110" x2="195" y2="110" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="90" cy="145" r="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+              <text x="90" y="142" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">+</text>
+              <text x="90" y="156" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">-</text>
+              <line x1="90" y1="110" x2="90" y2="127" stroke="#0f172a" stroke-width="2"/>
+              <line x1="90" y1="163" x2="90" y2="185" stroke="#0f172a" stroke-width="2"/>
+              <text x="45" y="148" font-size="11" font-family="monospace" fill="#0f172a">VGS=1.8V</text>
+              <!-- VDS source -->
+              <circle cx="295" cy="105" r="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+              <text x="295" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">+</text>
+              <text x="295" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">-</text>
+              <line x1="220" y1="45" x2="295" y2="45" stroke="#0f172a" stroke-width="2"/>
+              <line x1="295" y1="45" x2="295" y2="87" stroke="#0f172a" stroke-width="2"/>
+              <line x1="295" y1="123" x2="295" y2="185" stroke="#0f172a" stroke-width="2"/>
+              <line x1="220" y1="185" x2="295" y2="185" stroke="#0f172a" stroke-width="2"/>
+              <text x="318" y="102" font-size="11" font-family="monospace" fill="#0f172a">VDS</text>
+              <text x="318" y="115" font-size="9" fill="#64748b">(Sweep)</text>
+              <!-- Ground Symbol -->
+              <line x1="210" y1="195" x2="230" y2="195" stroke="#0f172a" stroke-width="2"/>
+              <line x1="214" y1="200" x2="226" y2="200" stroke="#0f172a" stroke-width="2"/>
+              <line x1="218" y1="205" x2="222" y2="205" stroke="#0f172a" stroke-width="2"/>
+              <line x1="220" y1="185" x2="220" y2="195" stroke="#0f172a" stroke-width="2"/>
+              <text x="172" y="75" font-size="11" font-weight="bold" fill="#0284c7">NMOS</text>
+              <text x="155" y="90" font-size="9" fill="#64748b">gpdk180</text>
+            </svg>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 0.2: Expected Output Characteristics (ID vs VDS)</p>
+            <svg viewBox="0 0 360 220" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+              <!-- Axes -->
+              <line x1="50" y1="180" x2="330" y2="180" stroke="#334155" stroke-width="2"/>
+              <line x1="50" y1="20" x2="50" y2="180" stroke="#334155" stroke-width="2"/>
+              <!-- Pinch-off locus -->
+              <path d="M 50 180 Q 130 140 185 45" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="192" y="42" font-size="9" fill="#64748b">VDS = VGS - Vth</text>
+              <!-- Curves -->
+              <path d="M 50 180 Q 110 70 175 65 L 320 60" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+              <text x="255" y="54" font-size="10" font-weight="bold" fill="#0284c7">VGS = 1.8V</text>
+              <path d="M 50 180 Q 95 105 150 100 L 320 96" fill="none" stroke="#10b981" stroke-width="2.2"/>
+              <text x="255" y="90" font-size="10" font-weight="bold" fill="#059669">VGS = 1.4V</text>
+              <path d="M 50 180 Q 80 140 120 138 L 320 135" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+              <text x="255" y="129" font-size="10" font-weight="bold" fill="#d97706">VGS = 1.0V</text>
+              <!-- Region labels -->
+              <text x="85" y="168" font-size="9" fill="#475569">Triode</text>
+              <text x="220" y="168" font-size="9" fill="#475569">Saturation Region</text>
+              <text x="190" y="205" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Drain-Source Voltage VDS (V)</text>
+              <text x="18" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b" transform="rotate(-90 18 100)">Drain Current ID (uA)</text>
+            </svg>
+          </div>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-indigo-600"></span>
+                <span>Tool Scripts used</span>
+              </h2>
+              
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">Terminal Commands to Invoke Cadence Virtuoso</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">bash</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-0-0')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-0-0">mkdir ~/vlsi_lab_rollno
+cd ~/vlsi_lab_rollno
+csh
+source /home/install/cshrc
+virtuoso &amp;</code></pre>
+                  </div>
+                
+            </section>
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span>Create a new working directory inside your <code>home</code> folder.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span>Open a new terminal inside your directory (right-click &rarr; Open in Terminal). Invoke Cadence tools by typing <code>csh</code>, pressing Enter, and typing <code>source /home/install/cshrc</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span>Launch Virtuoso by typing <code>virtuoso &amp;</code> and wait a few moments for remote license checkout (ensure LAN is connected).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span>In the Command Interpreter Window (CIW), navigate to <strong>Tools &rarr; Library Manager</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span>Create a new library via <strong>File &rarr; New &rarr; Library</strong>. Name it <code>mos_characteristics</code> and click <strong>OK</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    6
+                  </span>
+                  <span>Select the radio button <strong>Attach to an existing technology library</strong>, click <strong>OK</strong>, choose <strong>gpdk180</strong> from the dropdown list, and click <strong>OK</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    7
+                  </span>
+                  <span>Select your newly created library in Library Manager, then go to <strong>File &rarr; New &rarr; Cell View</strong> and enter Cell Name <code>nmos_ch</code> (Type: schematic). Click <strong>OK</strong>. (If a license prompt appears, click <strong>Session</strong> repeatedly until the Schematic Editor opens).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    8
+                  </span>
+                  <span>Press <code>I</code> (or click <strong>Create &rarr; Instance</strong>), select <code>nmos</code> from the <strong>gpdk180</strong> library, and place it on the canvas. Press <code>Esc</code> to release.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    9
+                  </span>
+                  <span>Similarly, place <code>gnd</code> and two <code>vdc</code> sources from the <strong>analogLib</strong> library for gate bias (V<sub>GS</sub>) and drain sweep (V<sub>DS</sub>).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    10
+                  </span>
+                  <span>Press <code>W</code> to activate wire mode and connect the Gate to V<sub>GS</sub>, Drain to V<sub>DS</sub>, and Source &amp; Body (Bulk) to <code>gnd</code>. Press <code>Esc</code> when finished.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    11
+                  </span>
+                  <span>Select the gate voltage source, press <code>Q</code> to open Object Properties, and set <strong>DC voltage</strong> to <code>1.8</code> (1.8V). Repeat for the drain voltage source.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    12
+                  </span>
+                  <span>Click <strong>Check and Save</strong> (top-left checkmark icon) to verify zero schematic errors.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    13
+                  </span>
+                  <span>Launch the Analog Design Environment via <strong>Launch &rarr; ADE L</strong>. Verify the simulator at the bottom-right shows <code>spectre aps</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    14
+                  </span>
+                  <span>Go to <strong>Analyses &rarr; Choose</strong>, select <strong>dc</strong>, check <strong>Component Parameter</strong>, click <strong>Select Component</strong>, and click the drain-side <code>vdc</code> source in your schematic. Set sweep range from <code>0</code> to <code>1.8</code> V.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    15
+                  </span>
+                  <span>Select <strong>Outputs &rarr; To Be Plotted &rarr; Select on Design</strong> and click the Drain terminal (red square) of the NMOS to plot drain current I<sub>D</sub>. Click the green <strong>Netlist and Run</strong> button.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Repeat the exact characterization procedure for a PMOS transistor (cell name: <code>pmos_ch</code>) using gpdk180 with negative/inverted biasing (Source & Bulk tied to VDD = 1.8V, sweeping Drain from 1.8V down to 0V) and compare |I<sub>D</sub>| with NMOS.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>Why is the bulk (body) terminal of an NMOS connected to GND while that of a PMOS is connected to VDD?</li><li>What is the difference between the Triode (Linear) and Saturation regions of a MOSFET?</li><li>Why does the drain current still increase slightly with VDS in the saturation region (Channel Length Modulation)?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="index.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Back to Course Index</span>
+              </a>
+            
+
+            
+              <a href="expt4.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-04 (CMOS Inverter DC analysis) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

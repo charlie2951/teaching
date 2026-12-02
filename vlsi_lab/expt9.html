@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-09: Open-Ended Exp I (Digital VLSI) | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; color: #000000 ;
+    opacity: 1 ;}
+    pre {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 500;
+  }
+  pre *, code * {
+    color: #000000 !important;
+  }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt8.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-08
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-09 / Expt-10</span>
+              
+                <a href="expt10.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-10 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-09</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Open-Ended (Digital)</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Open-Ended Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Open-Ended Experiment I: Custom Digital / RTL Subsystem Design & FPGA / ASIC Synthesis Verification
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To independently formulate specifications, architect an RTL digital subsystem in Verilog HDL, verify corner-case functionality using a self-checking testbench, and evaluate hardware utilization or PPA metrics via Xilinx Vivado or Cadence Genus.</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Xilinx Vivado (Digilent Nexys-4 DDR) OR Cadence Xcelium + Genus (90nm Standard Cell Library)</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3">Unlike guided experiments, <strong>Open-Ended Experiment I</strong> challenges students to apply Course Outcomes <strong>CO2, CO3, CO5, and CO6</strong> to solve an unconstrained digital VLSI engineering problem. Students select one problem statement (or propose an equivalent subsystem), define its port interface and timing specifications, and optimize trade-offs between area (LUTs/gates), speed (F<sub>max</sub> / timing slack), and power.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track A: 4-Bit Arithmetic Logic Unit (ALU)</div>
+              <p class="text-xs text-amber-800">Design a 4-bit ALU supporting 8 operations (ADD, SUB, AND, OR, XOR, NOT, SHL, SHR) with Zero, Carry, and Overflow status flags, mapped to Nexys-4 DDR switches and LEDs.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track B: Smart Traffic Light Controller FSM</div>
+              <p class="text-xs text-amber-800">Design a synchronous Moore/Mealy FSM controlling a 4-way intersection with pedestrian walk request, emergency override, and parameterized timer delays.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track C: Synchronous FIFO Memory Buffer</div>
+              <p class="text-xs text-amber-800">Design an 8&times;8-bit synchronous FIFO queue with read/write pointers, <code>full</code> and <code>empty</code> flags, and burst read/write verification in Cadence Xcelium.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track D: UART Serial Transmitter (8N1)</div>
+              <p class="text-xs text-amber-800">Implement a baud-rate generator (9600 bps from 100 MHz clock) and parallel-to-serial shift register FSM with start, 8 data, and stop bits.</p>
+            </div>
+          </div>
+        
+            </div>
+            
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 my-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 9.1: Digital VLSI Open-Ended Design &amp; Verification Flow</p>
+          <svg viewBox="0 0 660 120" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <rect x="20" y="30" width="130" height="60" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="85" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e40af">1. RTL Design</text>
+            <text x="85" y="72" text-anchor="middle" font-size="9" fill="#3b82f6">Verilog HDL</text>
+            <line x1="150" y1="60" x2="180" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="180" y="30" width="135" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="247" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">2. Verification</text>
+            <text x="247" y="72" text-anchor="middle" font-size="9" fill="#15803d">Self-Checking TB</text>
+            <line x1="315" y1="60" x2="345" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="345" y="30" width="135" height="60" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+            <text x="412" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#854d0e">3. Synthesis</text>
+            <text x="412" y="72" text-anchor="middle" font-size="9" fill="#a16207">Vivado / Genus</text>
+            <line x1="480" y1="60" x2="510" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="510" y="30" width="130" height="60" rx="8" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+            <text x="575" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">4. PPA / FPGA</text>
+            <text x="575" y="72" text-anchor="middle" font-size="9" fill="#7e22ce">Nexys-4 / Netlist</text>
+          </svg>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-indigo-600"></span>
+                <span>HDL Design Code, Testbenches &amp; Tool Scripts</span>
+              </h2>
+              
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">Starter Template: Parameterized 4-Bit ALU Module</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-9-0')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-9-0">module alu_4bit (
+    input  [3:0] A, B,
+    input  [2:0] opcode,
+    output reg [3:0] Y,
+    output reg Cout,
+    output Zero
+);
+    assign Zero = (Y == 4'b0000);
+
+    always @(*) begin
+        Cout = 1'b0;
+        case (opcode)
+            3'b000: {Cout, Y} = A + B;       // Addition
+            3'b001: {Cout, Y} = A - B;       // Subtraction
+            3'b010: Y = A &amp; B;               // Bitwise AND
+            3'b011: Y = A | B;               // Bitwise OR
+            3'b100: Y = A ^ B;               // Bitwise XOR
+            3'b101: Y = ~A;                  // Bitwise NOT
+            3'b110: Y = A &lt;&lt; 1;              // Logical Shift Left
+            3'b111: Y = A &gt;&gt; 1;              // Logical Shift Right
+            default: Y = 4'b0000;
+        endcase
+    end
+endmodule</code></pre>
+                  </div>
+                
+            </section>
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span><strong>Problem Formulation:</strong> Select one digital subsystem track (or get faculty approval for a custom RTL architecture) and write clear I/O port and timing specifications.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span><strong>RTL Coding:</strong> Write clean, synthesizable Verilog HDL code adhering to synchronous design best practices (avoiding unintended latches).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span><strong>Functional Verification:</strong> Develop a comprehensive testbench covering normal, boundary, and reset conditions. Verify waveforms in Vivado Simulator or Cadence SimVision.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span><strong>Hardware Implementation / Synthesis:</strong> Either implement the design on the Digilent Nexys-4 DDR FPGA (with XDC pin constraints) OR synthesize in Cadence Genus with an SDC clock constraint.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span><strong>PPA &amp; Resource Analysis:</strong> Document resource utilization (LUTs, FFs, Slices) or Genus cell area, critical path timing slack, and estimated power consumption.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-amber-500"></span>
+                <span>Pin Mapping &amp; Observation Tables</span>
+              </h2>
+              
+                <div>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-2">Table 9.1: Evaluation Rubric for Open-Ended Experiment I</p>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                      <thead class="bg-slate-100 text-slate-800 font-semibold">
+                        <tr>
+                          <th class="px-4 py-3 text-left">Assessment Criterion</th><th class="px-4 py-3 text-left">Weightage</th><th class="px-4 py-3 text-left">Expected Deliverables</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Problem Specification & Architecture Block Diagram</td><td class="px-4 py-2.5 font-mono text-slate-700">20%</td><td class="px-4 py-2.5 font-mono text-slate-700">Clear truth table / state diagram and datapath block diagram</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Synthesizable RTL Design & Testbench Coverage</td><td class="px-4 py-2.5 font-mono text-slate-700">35%</td><td class="px-4 py-2.5 font-mono text-slate-700">Clean Verilog RTL + verified simulation waveforms</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">FPGA Implementation or Cadence Genus Synthesis</td><td class="px-4 py-2.5 font-mono text-slate-700">30%</td><td class="px-4 py-2.5 font-mono text-slate-700">Bit-stream demo on Nexys-4 DDR or Genus netlist + PPA reports</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Technical Report & Viva-Voce Defense</td><td class="px-4 py-2.5 font-mono text-slate-700">15%</td><td class="px-4 py-2.5 font-mono text-slate-700">Trade-off discussion (Area vs. Speed vs. Power) and conclusion</td>
+                          </tr>
+                        
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              
+            </section>
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Prepare a 2-page technical lab report containing your block diagram, Verilog source listing, annotated waveform screenshots, and synthesis/FPGA utilization summary.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>How did you ensure your Verilog RTL code did not infer unintended latches during synthesis?</li><li>What is the critical path in your open-ended digital design, and how could pipelining improve its maximum clock frequency?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="expt8.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Expt-08 (FSM Design & Genus Synthesis)</span>
+              </a>
+            
+
+            
+              <a href="expt10.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-10 (Open-Ended Exp II (Analog/CMOS)) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

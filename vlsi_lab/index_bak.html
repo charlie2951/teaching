@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Index | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  /* Ensure all experiment number badges are always visible before hover */
+.group span[class*="rounded"] {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Give non-amber (Expt-00 to Expt-08) badges permanent high-contrast blue styling */
+.group:not(:hover) span.bg-white,
+.group:not(:hover) span.text-white:not([class*="bg-amber"]) {
+  background-color: #e0f2fe !important; /* Light sky blue */
+  color: #0369a1 !important;            /* Dark blue text */
+  border: 1px solid #bae6fd !important;
+}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <p class="text-[11px] text-slate-400 hidden sm:block">School of Electronics Engineering, KIIT Deemed to be University</p>
+       <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+     
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <div class="space-y-8 animate-fadeIn">
+          <!-- Hero Header Card -->
+          <section class="circuit-grid rounded-2xl p-6 sm:p-10 text-white shadow-xl border border-slate-800 relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-mono font-semibold mb-4">
+                <span>COURSE CODE: EC39006</span>
+                <span>&bull;</span>
+                <span>B.TECH E&TC/ECSC VLSI LABORATORY</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+                VLSI Design Laboratory
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                Comprehensive laboratory portal covering full-custom transistor-level CMOS circuit design in <strong>Cadence Virtuoso</strong>, RTL digital modeling &amp; FPGA prototyping on <strong>Digilent Nexys-4 DDR (Xilinx Vivado)</strong>, functional verification in <strong>Cadence Xcelium</strong>, and ASIC logic synthesis in <strong>Cadence Genus</strong>.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <a href="expt1.html" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-navy-950 font-bold text-sm shadow-lg shadow-sky-500/20 transition flex items-center gap-2">
+                  <span>Start with Expt-01</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </a>
+                <a href="#experiments-directory" onclick="document.getElementById('experiments-directory').scrollIntoView({behavior:'smooth'}); return false;" class="px-5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition">
+                  Browse All 11 Experiments
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6 Course Outcomes (CO1 - CO6) -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">Course Outcomes (COs)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Upon successful completion of EC39006 VLSI Design Laboratory, students will be able to:</p>
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 self-start sm:self-auto">
+                6 Outcomes Defined
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO1</span>
+                      <span class="text-xs font-semibold text-slate-500">EDA Tool Proficiency</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Understand and use industry-standard EDA tools (Cadence Virtuoso, Xcelium, Genus, and Xilinx Vivado) for analog and digital VLSI design flows.</p>
+                  </div>
+                </div>
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO2</span>
+                      <span class="text-xs font-semibold text-slate-500">HDL Modeling & Simulation</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Design, simulate, and synthesize combinational and sequential digital circuits using Verilog HDL across dataflow, structural, and behavioral modeling styles.</p>
+                  </div>
+                </div>
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO3</span>
+                      <span class="text-xs font-semibold text-slate-500">FPGA Prototyping & Hardware Debugging</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Implement and debug RTL designs on FPGA hardware (Digilent Nexys-4 DDR) using I/O pin constraints, clock dividers, IP cores, and Integrated Logic Analyzer (ILA).</p>
+                  </div>
+                </div>
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO4</span>
+                      <span class="text-xs font-semibold text-slate-500">CMOS Static & Dynamic Characterization</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Analyze DC and transient characteristics of CMOS inverters and logic gates (NAND, NOR), evaluating Voltage Transfer Characteristics (VTC), noise margins, and propagation delays.</p>
+                  </div>
+                </div>
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO5</span>
+                      <span class="text-xs font-semibold text-slate-500">Memory, FSM & Logic Synthesis</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Model and verify synchronous memory architectures (Single-Port RAM) and Finite State Machines (Mealy/Moore sequence detectors), and perform gate-level logic synthesis with timing, area, and power analysis.</p>
+                  </div>
+                </div>
+              
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md hover:border-sky-300 transition p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-navy-900 text-sky-300">CO6</span>
+                      <span class="text-xs font-semibold text-slate-500">Open-Ended VLSI Subsystem Design</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">Formulate, design, simulate, and verify open-ended VLSI digital/analog subsystems addressing real-world performance, area, and power trade-offs.</p>
+                  </div>
+                </div>
+              
+            </div>
+          </section>
+
+          <!-- Complete List of Experiments (Expt-00 to Expt-10) -->
+          <section id="experiments-directory" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-100">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">List of Laboratory Experiments (Expt-00 to Expt-10)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Click any experiment card to open its dedicated manual page with schematics, code, and procedures.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                <span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Virtuoso (4,5,6)</span>
+                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Vivado FPGA (1,2,3)</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Xcelium/Genus (7,8)</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Open-Ended (9,10)</span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              
+              <a href="practice0.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Practice
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Familiarization with Vivado Design suite, Verilog HDL and FPGA through Design Examples.
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+                
+              
+                <a href="expt1.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-01
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Design and Simulation of 4-Bit Ripple Carry Adder (RCA) using Dataflow and Structural Modeling
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt2.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-02
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Behavioral Modeling: Flip-Flops and 4-Bit Up/Down Counter with Integrated Logic Analyzer (ILA)
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt3.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-03
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          IP Core-Based Design and Implementation of a 4-Bit Multiplier on FPGA using Block Design
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt0.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Practice
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">&#9654; Video Tutorial Included</span>
+                        
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Hands-on Session on Cadence Virtuoso (NMOS & PMOS Characteristics)
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+                <a href="expt4.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-04
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+                          
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">&#9654; Video Tutorial Included</span>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          CMOS Inverter DC Analysis (VTC Curve, Noise Margins & Wp/Wn Sizing)
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt5.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-05
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+                          
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">&#9654; Video Tutorial Included</span>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Transient Analysis of CMOS Inverter and Calculation of Propagation Delay
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt6.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-06
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Design and Simulation of CMOS NAND and NOR Gates in Cadence Virtuoso
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt7.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-07
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Cadence Xcelium</span>
+                          
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">&#9654; Video Tutorial Included</span>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Design and Simulation of a Single-Port RAM (1KB) and Functional Verification in Cadence Xcelium
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt8.html" class="group block rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-white group-hover:bg-sky-600 transition">
+                        Expt-08
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Cadence Xcelium & Genus</span>
+                          
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Design and Verilog Implementation of Finite State Machine (101 Sequence Detector) and Synthesis in Cadence Genus
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt9.html" class="group block rounded-xl border border-amber-200 bg-amber-50/30 hover:bg-amber-50/70 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white transition">
+                        Expt-09
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Open-Ended (Digital)</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Open-Ended Experiment</span>
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Open-Ended Experiment I: Custom Digital / RTL Subsystem Design & FPGA / ASIC Synthesis Verification
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+                <a href="expt10.html" class="group block rounded-xl border border-amber-200 bg-amber-50/30 hover:bg-amber-50/70 hover:border-sky-400 hover:shadow-md transition p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="shrink-0 font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-amber-600 text-white transition">
+                        Expt-10
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Open-Ended (CMOS)</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Open-Ended Experiment</span>
+                          
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-sky-700 transition">
+                          Open-Ended Experiment II: Custom CMOS Analog / Mixed-Signal Circuit Design & Characterization
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="shrink-0 self-end sm:self-center">
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
+                        <span>Open Manual</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              
+            </div>
+          </section>
+        </div>
+      
+  </main>
+</body>
+</html>

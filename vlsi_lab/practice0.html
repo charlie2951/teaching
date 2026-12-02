@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice-00: 2x1 MUX &amp; Half Adder (Vivado &amp; Nexys-4 DDR) | EC39006 VLSI Lab</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#101d35',
+              900: '#0b1426',
+              950: '#060c18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* High-contrast pure solid black code blocks and inline code */
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+      color: #000000 !important;
+      opacity: 1 !important;
+    }
+    pre {
+      background-color: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      font-weight: 500;
+    }
+    pre *, code * {
+      color: #000000 !important;
+    }
+    /* Circuit grid header styling matching EC39006 theme */
+    .circuit-grid {
+      background-color: #0b1426;
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 58, 138, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.22) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-600 selection:text-white">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toast-msg">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Top Academic Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <rect x="6" y="6" width="12" height="12" rx="2" stroke-width="2"/>
+            <path stroke-linecap="round" stroke-width="2" d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+            <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" fill="currentColor" fill-opacity="0.3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">EC39006</span>
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">VLSI Design Lab</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">School of Electronics Engineering, KIIT Deemed to be University</p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a href="index.html" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Course Index</span>
+        </a>
+        <a href="index.html#expt-0" class="hidden md:inline-flex px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition">
+          Expt-00
+        </a>
+        <a href="index.html#expt-1" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+          Next: Expt-01 &rarr;
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Top Breadcrumb Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+        <a href="index.html" class="font-semibold text-sky-600 hover:underline">EC39006 Index</a>
+        <span>/</span>
+        <span class="font-mono font-bold text-slate-900">practice0.html</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="#part-a-mux" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-semibold text-slate-800 transition">Part A: 2x1 MUX</a>
+        <a href="#part-b-ha" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-semibold text-slate-800 transition">Part B: Half Adder</a>
+        <a href="#vivado-steps" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-semibold text-slate-800 transition">Vivado &amp; FPGA Steps</a>
+      </div>
+    </div>
+
+    <!-- Hero Title Banner -->
+    <section class="circuit-grid rounded-2xl p-6 sm:p-10 text-white shadow-xl border border-slate-800">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-sky-500 text-navy-950">PRACTICE-00</span>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">Xilinx Vivado RTL Flow</span>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Digilent Nexys-4 DDR</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+        Design, Simulation &amp; FPGA Implementation of 2&times;1 Multiplexer and Half Adder using Vivado 
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed mb-6">
+        Introductory Verilog HDL combinational logic design module covering RTL modeling (Dataflow &amp; Behavioral), testbench stimulus generation, behavioral waveform verification, and hardware prototyping on the Artix-7 FPGA board.
+      </p>
+
+      <!-- Software & Hardware Summary Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-700/80 text-xs sm:text-sm">
+        <div class="bg-navy-900/90 rounded-xl p-4 border border-slate-700">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Software &amp; EDA Environment</span>
+          <p class="text-slate-200">Xilinx Vivado Design Suite (RTL Project, Elaborated Schematic, XSim Behavioral Simulator, Constraint Wizard, Hardware Manager)</p>
+        </div>
+        <div class="bg-navy-900/90 rounded-xl p-4 border border-slate-700">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Target FPGA Hardware</span>
+          <p class="text-slate-200">Digilent Nexys-4 DDR FPGA Board &mdash; Xilinx Artix-7 (Part: <span class="font-mono text-white font-semibold">xc7a100tcsg324-1</span>, I/O Standard: <span class="font-mono text-white font-semibold">LVCMOS33</span>)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PART A: 2x1 MULTIPLEXER (MUX)                                       -->
+    <!-- =================================================================== -->
+    <section id="part-a-mux" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">PART A</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2&times;1 Multiplexer (Data Selector)</h2>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Combinational Logic</span>
+      </div>
+
+      <!-- Theory & Boolean Expression -->
+      <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <p>
+          A <strong>2&times;1 Multiplexer (MUX)</strong> is a fundamental combinational data-selector circuit with two data inputs (<strong>I0</strong> and <strong>I1</strong>), one select control line (<strong>S</strong>), and a single output (<strong>Y</strong>). Depending on the logic state of select input <strong>S</strong>, one of the two data inputs is routed directly to output <strong>Y</strong>.
+        </p>
+        <div class="bg-slate-50 border-l-4 border-sky-600 p-4 rounded-r-xl font-mono text-sm text-black">
+          <div>Boolean Expression: <strong>Y = (~S &amp; I0) | (S &amp; I1)</strong></div>
+          <div class="text-xs mt-1">When S = 0 &rarr; Y = I0 &nbsp;|&nbsp; When S = 1 &rarr; Y = I1</div>
+        </div>
+      </div>
+
+      <!-- Embedded Inline SVG: Block Symbol + Gate-Level Circuit + Truth Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- SVG Logic Symbol & Gate Diagram -->
+        <div class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure A.1: 2&times;1 MUX Block Symbol &amp; Gate-Level Implementation</p>
+          <svg viewBox="0 0 620 220" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <!-- Left Side: Block Symbol -->
+            <text x="115" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Logic Symbol</text>
+            <!-- Trapezoid MUX -->
+            <polygon points="85,45 145,68 145,142 85,165" fill="#eff6ff" stroke="#0284c7" stroke-width="2.5"/>
+            <text x="115" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">2&times;1</text>
+            <text x="115" y="117" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">MUX</text>
+            <text x="95" y="79" font-size="10" font-family="monospace" font-weight="bold" fill="#0f172a">0</text>
+            <text x="95" y="139" font-size="10" font-family="monospace" font-weight="bold" fill="#0f172a">1</text>
+            <!-- Inputs I0, I1 -->
+            <line x1="35" y1="75" x2="85" y2="75" stroke="#0f172a" stroke-width="2"/>
+            <text x="15" y="79" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">I0</text>
+            <line x1="35" y1="135" x2="85" y2="135" stroke="#0f172a" stroke-width="2"/>
+            <text x="15" y="139" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">I1</text>
+            <!-- Select S -->
+            <line x1="115" y1="154" x2="115" y2="195" stroke="#dc2626" stroke-width="2"/>
+            <text x="115" y="210" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="#dc2626">S</text>
+            <!-- Output Y -->
+            <line x1="145" y1="105" x2="200" y2="105" stroke="#059669" stroke-width="2.5"/>
+            <text x="206" y="109" font-size="12" font-family="monospace" font-weight="bold" fill="#059669">Y</text>
+
+            <!-- Divider -->
+            <line x1="245" y1="18" x2="245" y2="205" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+            <!-- Right Side: Gate-Level Schematic -->
+            <text x="430" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Gate-Level Circuit: Y = (~S &amp; I0) | (S &amp; I1)</text>
+            <!-- Input lines -->
+            <text x="265" y="54" font-size="11" font-family="monospace" font-weight="bold">I0</text>
+            <line x1="285" y1="50" x2="395" y2="50" stroke="#0f172a" stroke-width="1.8"/>
+
+            <text x="265" y="104" font-size="11" font-family="monospace" font-weight="bold" fill="#dc2626">S</text>
+            <line x1="285" y1="100" x2="310" y2="100" stroke="#dc2626" stroke-width="1.8"/>
+            <circle cx="310" cy="100" r="3" fill="#dc2626"/>
+            <!-- Branch down to lower AND gate -->
+            <line x1="310" y1="100" x2="310" y2="165" stroke="#dc2626" stroke-width="1.8"/>
+            <line x1="310" y1="165" x2="395" y2="165" stroke="#dc2626" stroke-width="1.8"/>
+            <!-- Branch up through NOT gate to upper AND gate -->
+            <line x1="310" y1="100" x2="310" y2="74" stroke="#dc2626" stroke-width="1.8"/>
+            <line x1="310" y1="74" x2="328" y2="74" stroke="#dc2626" stroke-width="1.8"/>
+            <!-- NOT Gate -->
+            <polygon points="328,63 328,85 348,74" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <circle cx="352" cy="74" r="3.5" fill="white" stroke="#dc2626" stroke-width="1.8"/>
+            <line x1="356" y1="74" x2="395" y2="74" stroke="#dc2626" stroke-width="1.8"/>
+
+            <text x="265" y="144" font-size="11" font-family="monospace" font-weight="bold">I1</text>
+            <line x1="285" y1="140" x2="395" y2="140" stroke="#0f172a" stroke-width="1.8"/>
+
+            <!-- Upper AND Gate -->
+            <path d="M 395,42 L 420,42 A 20,20 0 0,1 420,82 L 395,82 Z" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+            <text x="415" y="66" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">AND</text>
+
+            <!-- Lower AND Gate -->
+            <path d="M 395,132 L 420,132 A 20,20 0 0,1 420,172 L 395,172 Z" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+            <text x="415" y="156" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">AND</text>
+
+            <!-- Wires from ANDs to OR -->
+            <polyline points="440,62 475,62 475,96 502,96" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+            <polyline points="440,152 475,152 475,118 502,118" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+
+            <!-- OR Gate -->
+            <path d="M 498,85 Q 512,107 498,129 Q 532,129 550,107 Q 532,85 498,85 Z" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="522" y="110" text-anchor="middle" font-size="9" font-weight="bold" fill="#065f46">OR</text>
+
+            <!-- Output Y -->
+            <line x1="550" y1="107" x2="590" y2="107" stroke="#059669" stroke-width="2.5"/>
+            <text x="595" y="111" font-size="12" font-family="monospace" font-weight="bold" fill="#059669">Y</text>
+          </svg>
+        </div>
+
+        <!-- Truth Table -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Table A.1: 2&times;1 MUX Truth Table</p>
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-center">
+                <thead class="bg-slate-100 font-bold text-slate-900">
+                  <tr>
+                    <th class="px-3 py-2.5">Select (S)</th>
+                    <th class="px-3 py-2.5">I1</th>
+                    <th class="px-3 py-2.5">I0</th>
+                    <th class="px-3 py-2.5 bg-emerald-50 text-emerald-900">Output (Y)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-mono text-slate-800">
+                  <tr><td>0</td><td>0</td><td>0</td><td class="font-bold bg-emerald-50/40">0 (I0)</td></tr>
+                  <tr><td>0</td><td>0</td><td>1</td><td class="font-bold bg-emerald-50/40">1 (I0)</td></tr>
+                  <tr><td>0</td><td>1</td><td>0</td><td class="font-bold bg-emerald-50/40">0 (I0)</td></tr>
+                  <tr><td>0</td><td>1</td><td>1</td><td class="font-bold bg-emerald-50/40">1 (I0)</td></tr>
+                  <tr><td>1</td><td>0</td><td>0</td><td class="font-bold bg-sky-50/40">0 (I1)</td></tr>
+                  <tr><td>1</td><td>0</td><td>1</td><td class="font-bold bg-sky-50/40">0 (I1)</td></tr>
+                  <tr><td>1</td><td>1</td><td>0</td><td class="font-bold bg-sky-50/40">1 (I1)</td></tr>
+                  <tr><td>1</td><td>1</td><td>1</td><td class="font-bold bg-sky-50/40">1 (I1)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3">Compact characteristic table: <span class="font-mono font-semibold text-black">S=0 &rArr; Y=I0</span>; <span class="font-mono font-semibold text-black">S=1 &rArr; Y=I1</span>.</p>
+        </div>
+      </div>
+
+      <!-- Verilog RTL & Testbench Code Blocks (Pure Black Text on #f8fafc) -->
+      <div class="space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">Verilog HDL Design &amp; Testbench Code (2&times;1 MUX)</h3>
+
+        <!-- RTL Code -->
+        <div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-200 border-b border-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-900">mux2x1.v &mdash; RTL Design (Dataflow &amp; Behavioral Styles)</span>
+              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white text-slate-800 border border-slate-300">Verilog</span>
+            </div>
+            <button onclick="copyCode('code-mux-rtl')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-medium text-white transition flex items-center gap-1.5 no-print">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed"><code id="code-mux-rtl">// 2x1 Multiplexer using Dataflow Modeling (Synthesizable RTL)
+module mux2x1 (
+    input  I0,   // Data Input 0
+    input  I1,   // Data Input 1
+    input  S,    // Select Control Input
+    output Y     // Multiplexed Output
+);
+    // Continuous assignment using Boolean equation (or conditional operator: S ? I1 : I0)
+    assign Y = (~S &amp; I0) | (S &amp; I1);
+endmodule
+
+/* Alternative Behavioral Modeling Style:
+module mux2x1_beh (
+    input  I0, I1, S,
+    output reg Y
+);
+    always @(*) begin
+        if (S == 1'b0)
+            Y = I0;
+        else
+            Y = I1;
+    end
+endmodule
+*/</code></pre>
+        </div>
+
+        <!-- Testbench Code -->
+        <div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-200 border-b border-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-900">mux2x1_tb.v &mdash; Exhaustive Verilog Testbench (All 8 Combinations)</span>
+              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white text-slate-800 border border-slate-300">Testbench</span>
+            </div>
+            <button onclick="copyCode('code-mux-tb')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-medium text-white transition flex items-center gap-1.5 no-print">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed"><code id="code-mux-tb">`timescale 1ns / 1ps
+
+module mux2x1_tb;
+    // Testbench stimulus registers and output wire
+    reg I0, I1, S;
+    wire Y;
+    integer k;
+
+    // Instantiate the Device Under Test (DUT)
+    mux2x1 dut (
+        .I0(I0),
+        .I1(I1),
+        .S(S),
+        .Y(Y)
+    );
+
+    initial begin
+        // Apply all 8 combinations of {S, I1, I0} with 20ns intervals
+        for (k = 0; k &lt; 8; k = k + 1) begin
+            {S, I1, I0} = k[2:0];
+            #20;
+        end
+        $finish;
+    end
+
+    // Textual debug output in Vivado Tcl Console
+    initial begin
+        $monitor("Time=%0t ns | S=%b | I1=%b | I0=%b || Output Y=%b", $time, S, I1, I0, Y);
+    end
+endmodule</code></pre>
+        </div>
+      </div>
+
+      <!-- Simulated Timing Waveform SVG (2x1 MUX) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure A.2: Expected Vivado Behavioral Simulation Waveform (2&times;1 MUX)</p>
+        <svg viewBox="0 0 680 185" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+          <!-- Time grid lines -->
+          <line x1="90" y1="15" x2="90" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="160" y1="15" x2="160" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="230" y1="15" x2="230" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="300" y1="15" x2="300" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="370" y1="15" x2="370" y2="165" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="440" y1="15" x2="440" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="510" y1="15" x2="510" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="580" y1="15" x2="580" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="650" y1="15" x2="650" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+
+          <!-- Signal Labels -->
+          <text x="20" y="38" font-size="12" font-family="monospace" font-weight="bold" fill="#dc2626">S</text>
+          <text x="20" y="75" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">I1</text>
+          <text x="20" y="112" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">I0</text>
+          <text x="20" y="150" font-size="12" font-family="monospace" font-weight="bold" fill="#059669">Y</text>
+
+          <!-- S waveform (0 for 0..80ns, 1 for 80..160ns) -->
+          <polyline points="90,42 370,42 370,22 650,22" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="230" y="36" text-anchor="middle" font-size="9" fill="#dc2626">S = 0 (Selects I0)</text>
+          <text x="510" y="17" text-anchor="middle" font-size="9" fill="#dc2626">S = 1 (Selects I1)</text>
+
+          <!-- I1 waveform (00110011) -->
+          <polyline points="90,79 230,79 230,59 370,59 370,79 510,79 510,59 650,59" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+          <!-- I0 waveform (01010101) -->
+          <polyline points="90,116 160,116 160,96 230,96 230,116 300,116 300,96 370,96 370,116 440,116 440,96 510,96 510,116 580,116 580,96 650,96" fill="none" stroke="#334155" stroke-width="2"/>
+
+          <!-- Y waveform (01010011) -->
+          <polyline points="90,154 160,154 160,134 230,134 230,154 300,154 300,134 370,134 370,154 510,154 510,134 650,134" fill="none" stroke="#059669" stroke-width="2.5"/>
+
+          <!-- Time axis labels -->
+          <text x="90" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">0ns</text>
+          <text x="230" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">40ns</text>
+          <text x="370" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">80ns</text>
+          <text x="510" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">120ns</text>
+          <text x="650" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">160ns</text>
+        </svg>
+      </div>
+
+      <!-- Nexys-4 DDR Pin Assignment Table (Part A) -->
+      <div>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-2">Table A.2: Digilent Nexys-4 DDR Pin Constraints for 2&times;1 Multiplexer</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-900 font-semibold">
+              <tr>
+                <th class="px-4 py-3 text-left">HDL Port Name</th>
+                <th class="px-4 py-3 text-left">Direction</th>
+                <th class="px-4 py-3 text-left">Nexys-4 DDR Peripheral</th>
+                <th class="px-4 py-3 text-left">FPGA Package Pin</th>
+                <th class="px-4 py-3 text-left">I/O Standard</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white font-mono text-black">
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">I0</td><td class="px-4 py-2.5">Input</td><td class="px-4 py-2.5">Slide Switch SW0</td><td class="px-4 py-2.5 font-bold text-sky-700">J15</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">I1</td><td class="px-4 py-2.5">Input</td><td class="px-4 py-2.5">Slide Switch SW1</td><td class="px-4 py-2.5 font-bold text-sky-700">L16</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">S</td><td class="px-4 py-2.5">Input</td><td class="px-4 py-2.5">Slide Switch SW2</td><td class="px-4 py-2.5 font-bold text-sky-700">M13</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">Y</td><td class="px-4 py-2.5">Output</td><td class="px-4 py-2.5">User LED LD0</td><td class="px-4 py-2.5 font-bold text-emerald-700">H17</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PART B: HALF ADDER                                                  -->
+    <!-- =================================================================== -->
+    <section id="part-b-ha" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-emerald-300">PART B</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1-Bit Half Adder</h2>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Arithmetic Building Block</span>
+      </div>
+
+      <!-- Theory & Boolean Equations -->
+      <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <p>
+          A <strong>Half Adder</strong> is a combinational arithmetic circuit that performs the binary addition of two single-bit inputs, <strong>A</strong> and <strong>B</strong>. It produces two outputs: <strong>Sum</strong> (representing the least significant bit of the addition) and <strong>Carry</strong> (representing the overflow bit into the next higher bit position). This module directly serves as the foundational building block for the Full Adder and 4-bit Ripple Carry Adder in <strong>Experiment-01</strong>.
+        </p>
+        <div class="bg-slate-50 border-l-4 border-emerald-600 p-4 rounded-r-xl font-mono text-sm text-black">
+          <div>Sum &nbsp;&nbsp;= <strong>A ^ B</strong> &nbsp;(A &oplus; B &mdash; XOR Gate)</div>
+          <div>Carry = <strong>A &amp; B</strong> &nbsp;(A &middot; B &mdash; AND Gate)</div>
+        </div>
+      </div>
+
+      <!-- Embedded Inline SVG: Half Adder Gate Diagram + Truth Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- SVG Gate Schematic -->
+        <div class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure B.1: Half Adder Gate-Level Schematic (XOR + AND)</p>
+          <svg viewBox="0 0 600 205" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <!-- Input A -->
+            <text x="45" y="54" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">A</text>
+            <line x1="65" y1="50" x2="255" y2="50" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="135" cy="50" r="3.5" fill="#0f172a"/>
+            <polyline points="135,50 135,132 255,132" fill="none" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- Input B -->
+            <text x="45" y="84" font-size="13" font-family="monospace" font-weight="bold" fill="#0f172a">B</text>
+            <line x1="65" y1="80" x2="255" y2="80" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="170" cy="80" r="3.5" fill="#0f172a"/>
+            <polyline points="170,80 170,162 255,162" fill="none" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- XOR Gate (Sum) -->
+            <path d="M 244,40 Q 260,65 244,90" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+            <path d="M 252,40 Q 268,65 252,90 Q 292,90 315,65 Q 292,40 252,40 Z" fill="#eff6ff" stroke="#0284c7" stroke-width="2.2"/>
+            <text x="282" y="69" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">XOR</text>
+            <line x1="315" y1="65" x2="430" y2="65" stroke="#0284c7" stroke-width="2.5"/>
+            <text x="438" y="69" font-size="13" font-family="monospace" font-weight="bold" fill="#0284c7">Sum = A ^ B</text>
+
+            <!-- AND Gate (Carry) -->
+            <path d="M 255,122 L 285,122 A 25,25 0 0,1 285,172 L 255,172 Z" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <text x="280" y="151" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">AND</text>
+            <line x1="310" y1="147" x2="430" y2="147" stroke="#059669" stroke-width="2.5"/>
+            <text x="438" y="151" font-size="13" font-family="monospace" font-weight="bold" fill="#059669">Carry = A &amp; B</text>
+          </svg>
+        </div>
+
+        <!-- Truth Table -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Table B.1: Half Adder Truth Table</p>
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-center">
+                <thead class="bg-slate-100 font-bold text-slate-900">
+                  <tr>
+                    <th class="px-3 py-2.5">A</th>
+                    <th class="px-3 py-2.5">B</th>
+                    <th class="px-3 py-2.5 bg-sky-50 text-sky-900">Sum</th>
+                    <th class="px-3 py-2.5 bg-emerald-50 text-emerald-900">Carry</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-mono text-slate-800">
+                  <tr><td>0</td><td>0</td><td class="font-bold bg-sky-50/40">0</td><td class="font-bold bg-emerald-50/40">0</td></tr>
+                  <tr><td>0</td><td>1</td><td class="font-bold bg-sky-50/40">1</td><td class="font-bold bg-emerald-50/40">0</td></tr>
+                  <tr><td>1</td><td>0</td><td class="font-bold bg-sky-50/40">1</td><td class="font-bold bg-emerald-50/40">0</td></tr>
+                  <tr><td>1</td><td>1</td><td class="font-bold bg-sky-50/40">0</td><td class="font-bold bg-emerald-50/40">1</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3">Binary arithmetic check: <span class="font-mono font-semibold text-black">1 + 1 = 10<sub>2</sub></span> (Sum=0, Carry=1).</p>
+        </div>
+      </div>
+
+      <!-- Verilog RTL & Testbench Code Blocks (Pure Black Text on #f8fafc) -->
+      <div class="space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">Verilog HDL Design &amp; Testbench Code (Half Adder)</h3>
+
+        <!-- RTL Code -->
+        <div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-200 border-b border-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-900">half_adder.v &mdash; RTL Design (Dataflow Modeling)</span>
+              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white text-slate-800 border border-slate-300">Verilog</span>
+            </div>
+            <button onclick="copyCode('code-ha-rtl')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-medium text-white transition flex items-center gap-1.5 no-print">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed"><code id="code-ha-rtl">// 1-Bit Half Adder using Dataflow Modeling
+module half_adder (
+    input  A,      // First 1-bit operand
+    input  B,      // Second 1-bit operand
+    output Sum,    // Sum output (A XOR B)
+    output Carry   // Carry output (A AND B)
+);
+    assign Sum   = A ^ B;
+    assign Carry = A &amp; B;
+endmodule</code></pre>
+        </div>
+
+        <!-- Testbench Code -->
+        <div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-200 border-b border-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-900">half_adder_tb.v &mdash; Verilog Testbench (All 4 Input States)</span>
+              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white text-slate-800 border border-slate-300">Testbench</span>
+            </div>
+            <button onclick="copyCode('code-ha-tb')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-medium text-white transition flex items-center gap-1.5 no-print">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed"><code id="code-ha-tb">`timescale 1ns / 1ps
+
+module half_adder_tb;
+    reg A, B;
+    wire Sum, Carry;
+
+    // Instantiate the Device Under Test (DUT)
+    half_adder dut (
+        .A(A),
+        .B(B),
+        .Sum(Sum),
+        .Carry(Carry)
+    );
+
+    initial begin
+        // Apply all 4 binary input combinations
+        A = 1'b0; B = 1'b0; #20;
+        A = 1'b0; B = 1'b1; #20;
+        A = 1'b1; B = 1'b0; #20;
+        A = 1'b1; B = 1'b1; #20;
+        $finish;
+    end
+
+    // Monitor outputs in Tcl console
+    initial begin
+        $monitor("Time=%0t ns | A=%b | B=%b || Sum=%b | Carry=%b", $time, A, B, Sum, Carry);
+    end
+endmodule</code></pre>
+        </div>
+      </div>
+
+      <!-- Simulated Timing Waveform SVG (Half Adder) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure B.2: Expected Vivado Behavioral Simulation Waveform (Half Adder)</p>
+        <svg viewBox="0 0 640 185" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+          <!-- Vertical grid -->
+          <line x1="100" y1="15" x2="100" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="225" y1="15" x2="225" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="350" y1="15" x2="350" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="475" y1="15" x2="475" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="600" y1="15" x2="600" y2="165" stroke="#e2e8f0" stroke-width="1"/>
+
+          <!-- Labels -->
+          <text x="20" y="38" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">A</text>
+          <text x="20" y="75" font-size="12" font-family="monospace" font-weight="bold" fill="#0f172a">B</text>
+          <text x="20" y="112" font-size="12" font-family="monospace" font-weight="bold" fill="#0284c7">Sum</text>
+          <text x="20" y="150" font-size="12" font-family="monospace" font-weight="bold" fill="#059669">Carry</text>
+
+          <!-- A (0, 0, 1, 1) -->
+          <polyline points="100,42 350,42 350,22 600,22" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+          <!-- B (0, 1, 0, 1) -->
+          <polyline points="100,79 225,79 225,59 350,59 350,79 475,79 475,59 600,59" fill="none" stroke="#334155" stroke-width="2.2"/>
+          <!-- Sum (0, 1, 1, 0) -->
+          <polyline points="100,116 225,116 225,96 475,96 475,116 600,116" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+          <!-- Carry (0, 0, 0, 1) -->
+          <polyline points="100,154 475,154 475,134 600,134" fill="none" stroke="#059669" stroke-width="2.5"/>
+
+          <!-- Time labels -->
+          <text x="100" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">0ns</text>
+          <text x="225" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">20ns</text>
+          <text x="350" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">40ns</text>
+          <text x="475" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">60ns</text>
+          <text x="600" y="178" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">80ns</text>
+        </svg>
+      </div>
+
+      <!-- Nexys-4 DDR Pin Assignment Table (Part B) -->
+      <div>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-2">Table B.2: Digilent Nexys-4 DDR Pin Constraints for Half Adder</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-900 font-semibold">
+              <tr>
+                <th class="px-4 py-3 text-left">HDL Port Name</th>
+                <th class="px-4 py-3 text-left">Direction</th>
+                <th class="px-4 py-3 text-left">Nexys-4 DDR Peripheral</th>
+                <th class="px-4 py-3 text-left">FPGA Package Pin</th>
+                <th class="px-4 py-3 text-left">I/O Standard</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white font-mono text-black">
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">A</td><td class="px-4 py-2.5">Input</td><td class="px-4 py-2.5">Slide Switch SW0</td><td class="px-4 py-2.5 font-bold text-sky-700">J15</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">B</td><td class="px-4 py-2.5">Input</td><td class="px-4 py-2.5">Slide Switch SW1</td><td class="px-4 py-2.5 font-bold text-sky-700">L16</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">Sum</td><td class="px-4 py-2.5">Output</td><td class="px-4 py-2.5">User LED LD0</td><td class="px-4 py-2.5 font-bold text-emerald-700">H17</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+              <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">Carry</td><td class="px-4 py-2.5">Output</td><td class="px-4 py-2.5">User LED LD1</td><td class="px-4 py-2.5 font-bold text-emerald-700">K15</td><td class="px-4 py-2.5">LVCMOS33</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP-BY-STEP VIVADO & NEXYS-4 DDR IMPLEMENTATION PROCEDURE          -->
+    <!-- =================================================================== -->
+    <section id="vivado-steps" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+          <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+          <span>Step-by-Step Vivado Design, Simulation &amp; FPGA Implementation</span>
+        </h2>
+        <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700">Complete 12-Step Flow</span>
+      </div>
+
+      <ol class="space-y-3.5 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">1</span>
+          <span><strong>Create Project:</strong> Launch <strong>Xilinx Vivado</strong> and click <strong>Create New Project</strong>. Provide a project name (e.g., <code>mux2x1_proj</code> or <code>half_adder_proj</code>) and select a clean working directory without spaces.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">2</span>
+          <span><strong>Select Project Type:</strong> Choose <strong>RTL Project</strong> (leave <em>Do not specify sources at this time</em> unchecked) and click <strong>Next</strong>.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">3</span>
+          <span><strong>Create Design Source:</strong> Click <strong>Create File</strong>, set File Type to <strong>Verilog</strong>, name it <code>mux2x1.v</code> (for Part A) or <code>half_adder.v</code> (for Part B), click <strong>OK</strong>, and click <strong>Next</strong>.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">4</span>
+          <span><strong>Select Target FPGA Part:</strong> In the <em>Default Part</em> window, filter by Family: <strong>Artix-7</strong>, Package: <strong>csg324</strong>, Speed Grade: <strong>-1</strong>, and select <code>xc7a100tcsg324-1</code> (Digilent Nexys-4 DDR). Click <strong>Next &rarr; Finish</strong>.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">5</span>
+          <span><strong>Define Module &amp; Enter RTL Code:</strong> Define the input/output ports in the <em>Define Module</em> dialog (or click OK directly), open the Verilog file in the editor, paste the RTL code from Part A or Part B, and press <code>Ctrl+S</code> to save.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">6</span>
+          <span><strong>Elaborate &amp; View RTL Schematic:</strong> In the Flow Navigator (left pane), expand <strong>RTL Analysis &rarr; Open Elaborated Design &rarr; Schematic</strong> to verify that Vivado inferred the expected MUX / XOR-AND logic gates.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">7</span>
+          <span><strong>Add Simulation Testbench:</strong> Go to <strong>Sources &rarr; Add Sources (+) &rarr; Add or create simulation sources &rarr; Create File</strong>. Name it <code>mux2x1_tb.v</code> (or <code>half_adder_tb.v</code>). Click OK &rarr; Finish &rarr; Yes (no module ports needed for a testbench), and paste the testbench code.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">8</span>
+          <span><strong>Run Behavioral Simulation:</strong> Click <strong>Simulation &rarr; Run Simulation &rarr; Run Behavioral Simulation</strong>. Click <em>Zoom Fit</em> in the waveform viewer and verify both the signal transitions and the <code>$monitor</code> output in the bottom <strong>Tcl Console</strong>.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">9</span>
+          <span><strong>Synthesize &amp; Open Constraint Wizard:</strong> Run <strong>Synthesis &rarr; Run Synthesis</strong>. Once complete, expand <strong>Open Synthesized Design &rarr; Constraint Wizard</strong> (or switch the top toolbar layout dropdown to <strong>I/O Planning</strong>).</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">10</span>
+          <span><strong>Assign Package Pins &amp; LVCMOS33:</strong> In the <em>I/O Ports</em> tab at the bottom, enter the exact Nexys-4 DDR Package Pins from <strong>Table A.2</strong> or <strong>Table B.2</strong> and set every port's <strong>I/O Standard</strong> to <code>LVCMOS33</code>. Press <code>Ctrl+S</code> and save a new constraints file (e.g., <code>nexys4_pins.xdc</code>).</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">11</span>
+          <span><strong>Generate Bitstream:</strong> Click <strong>Program and Debug &rarr; Generate Bitstream</strong> (Vivado will automatically re-run Synthesis and Implementation). Wait until <em>Bitstream Generation Completed</em> appears.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-900 font-mono text-xs font-bold flex items-center justify-center mt-0.5">12</span>
+          <span><strong>Program Nexys-4 DDR FPGA:</strong> Connect the Nexys-4 DDR board via micro-USB cable and turn the power switch <strong>ON</strong>. Open <strong>Hardware Manager &rarr; Open Target &rarr; Auto Connect &rarr; Program Device</strong>, select the generated <code>.bit</code> file, click <strong>Program</strong>, and test all switch combinations against the onboard LEDs.</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- OBSERVATION CHECKLIST & VIVA QUESTIONS                              -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+        <h3 class="text-base font-bold text-sky-950 mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Lab Record &amp; Hardware Verification Checklist</span>
+        </h3>
+        <ul class="space-y-2 text-xs sm:text-sm text-sky-950 list-disc pl-5">
+          <li>Capture screenshots of the Elaborated RTL Schematic for both <code>mux2x1</code> and <code>half_adder</code>.</li>
+          <li>Verify all 8 input states of 2&times;1 MUX and all 4 input states of Half Adder in SimVision/XSim waveforms.</li>
+          <li>Record post-implementation Slice LUT utilization (expected: 1 LUT for MUX, 2 LUTs for Half Adder) from the Project Summary.</li>
+          <li>Confirm physical LED illumination matches truth tables on the Nexys-4 DDR FPGA board.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Practice &amp; Viva-Voce Questions</span>
+        </h3>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+          <li>Why must <code>always @(*)</code> be used instead of <code>always @(S)</code> when modeling a 2&times;1 MUX behaviorally?</li>
+          <li>How can a 2&times;1 Multiplexer be used as a universal logic element to implement NOT, AND, and OR gates?</li>
+          <li>How many Half Adders and OR gates are needed to construct a 1-bit Full Adder (used in Experiment-01)?</li>
+          <li>What is the purpose of setting <code>LVCMOS33</code> in the XDC pin constraints file on the Nexys-4 DDR board?</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+      <a href="index.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+        <span>&larr; Return to EC39006 Course Index</span>
+      </a>
+      <a href="index.html#expt-1" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+        <span>Proceed to Expt-01: 4-Bit Ripple Carry Adder &rarr;</span>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Academic Footer -->
+  <footer class="mt-12 border-t border-slate-200 bg-white py-6 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+      <div>
+        <span class="font-semibold text-slate-800">EC39006 &mdash; VLSI Design Laboratory</span> &bull; Practice Module 00
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Xilinx Vivado &bull; Digilent Nexys-4 DDR</span>
+        <button onclick="window.print()" class="text-sky-600 hover:text-sky-700 font-semibold underline">Print Manual</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts: Safe Clipboard Copy & Toast -->
+  <script>
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        box.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => box.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    function copyCode(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const ta = document.createElement('textarea');
+      ta.value = el.textContent;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Verilog code copied to clipboard!');
+      } catch (e) {
+        showToast('Unable to copy code automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+  </script>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+    </footer>
+</body>
+</html>

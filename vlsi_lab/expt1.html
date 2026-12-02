@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-01: 4-Bit Ripple Carry Adder | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; color: #000000 ;
+    opacity: 1 ;}
+    pre {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 500;
+  }
+  pre *, code * {
+    color: #000000 !important;
+  }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt0.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-00
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-01 / Expt-10</span>
+              
+                <a href="expt2.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-02 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-01</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Core Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Design and Simulation of 4-Bit Ripple Carry Adder (RCA) using Dataflow and Structural Modeling
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To design a single-bit Full Adder using Dataflow modeling, construct a 4-bit Ripple Carry Adder (RCA) using Structural modeling in Verilog HDL, simulate its behavior, and implement it on the Digilent Nexys-4 DDR FPGA board.</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Xilinx Vivado 2016.3 (Windows Platform) | Hardware: Digilent Nexys-4 DDR FPGA (Artix-7 XC7A100T-1CSG324C)</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3">A <strong>4-bit Ripple Carry Adder (RCA)</strong> adds two 4-bit binary numbers <strong>A[3:0]</strong> and <strong>B[3:0]</strong> along with an input carry <strong>Cin</strong>. It is constructed by cascading four 1-bit Full Adders (FA) in series, where the carry-out (<strong>Cout</strong>) of each stage ripples into the carry-in (<strong>Cin</strong>) of the next higher-order stage.</p>
+          <div class="bg-slate-100 border-l-4 border-sky-600 p-4 rounded-r-xl my-3 font-mono text-sm">
+            <div>Sum (S) &nbsp;&nbsp;= A &oplus; B &oplus; Cin</div>
+            <div>Carry (Cout) = (A &middot; B) + Cin &middot; (A &oplus; B)</div>
+          </div>
+          <p>The 4-bit sum output is generated as <strong>Sum[3:0]</strong> along with the final overflow carry <strong>Cout</strong>.</p>
+        
+            </div>
+            
+        <div class="space-y-4 my-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 1.1: 4-Bit Ripple Carry Adder (Structural Architecture)</p>
+            <svg viewBox="0 0 680 180" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+              <!-- Carry Chain -->
+              <line x1="630" y1="90" x2="570" y2="90" stroke="#dc2626" stroke-width="2"/>
+              <text x="640" y="94" font-size="11" font-family="monospace" font-weight="bold" fill="#dc2626">Cin</text>
+              <!-- FA0 -->
+              <rect x="490" y="55" width="80" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="530" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">FA 0</text>
+              <text x="530" y="104" text-anchor="middle" font-size="9" fill="#3b82f6">(LSB)</text>
+              <line x1="515" y1="25" x2="515" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="515" y="18" text-anchor="middle" font-size="10" font-family="monospace">A[0]</text>
+              <line x1="545" y1="25" x2="545" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="545" y="18" text-anchor="middle" font-size="10" font-family="monospace">B[0]</text>
+              <line x1="530" y1="125" x2="530" y2="155" stroke="#059669" stroke-width="2"/><text x="530" y="170" text-anchor="middle" font-size="11" font-family="monospace" font-weight="bold" fill="#059669">S[0]</text>
+
+              <!-- c0 -->
+              <line x1="490" y1="90" x2="430" y2="90" stroke="#dc2626" stroke-width="2"/>
+              <text x="460" y="82" text-anchor="middle" font-size="10" font-family="monospace" fill="#dc2626">c0</text>
+
+              <!-- FA1 -->
+              <rect x="350" y="55" width="80" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="390" y="94" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">FA 1</text>
+              <line x1="375" y1="25" x2="375" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="375" y="18" text-anchor="middle" font-size="10" font-family="monospace">A[1]</text>
+              <line x1="405" y1="25" x2="405" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="405" y="18" text-anchor="middle" font-size="10" font-family="monospace">B[1]</text>
+              <line x1="390" y1="125" x2="390" y2="155" stroke="#059669" stroke-width="2"/><text x="390" y="170" text-anchor="middle" font-size="11" font-family="monospace" font-weight="bold" fill="#059669">S[1]</text>
+
+              <!-- c1 -->
+              <line x1="350" y1="90" x2="290" y2="90" stroke="#dc2626" stroke-width="2"/>
+              <text x="320" y="82" text-anchor="middle" font-size="10" font-family="monospace" fill="#dc2626">c1</text>
+
+              <!-- FA2 -->
+              <rect x="210" y="55" width="80" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="250" y="94" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">FA 2</text>
+              <line x1="235" y1="25" x2="235" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="235" y="18" text-anchor="middle" font-size="10" font-family="monospace">A[2]</text>
+              <line x1="265" y1="25" x2="265" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="265" y="18" text-anchor="middle" font-size="10" font-family="monospace">B[2]</text>
+              <line x1="250" y1="125" x2="250" y2="155" stroke="#059669" stroke-width="2"/><text x="250" y="170" text-anchor="middle" font-size="11" font-family="monospace" font-weight="bold" fill="#059669">S[2]</text>
+
+              <!-- c2 -->
+              <line x1="210" y1="90" x2="150" y2="90" stroke="#dc2626" stroke-width="2"/>
+              <text x="180" y="82" text-anchor="middle" font-size="10" font-family="monospace" fill="#dc2626">c2</text>
+
+              <!-- FA3 -->
+              <rect x="70" y="55" width="80" height="70" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="110" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">FA 3</text>
+              <text x="110" y="104" text-anchor="middle" font-size="9" fill="#3b82f6">(MSB)</text>
+              <line x1="95" y1="25" x2="95" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="95" y="18" text-anchor="middle" font-size="10" font-family="monospace">A[3]</text>
+              <line x1="125" y1="25" x2="125" y2="55" stroke="#0f172a" stroke-width="1.8"/><text x="125" y="18" text-anchor="middle" font-size="10" font-family="monospace">B[3]</text>
+              <line x1="110" y1="125" x2="110" y2="155" stroke="#059669" stroke-width="2"/><text x="110" y="170" text-anchor="middle" font-size="11" font-family="monospace" font-weight="bold" fill="#059669">S[3]</text>
+
+              <!-- Cout -->
+              <line x1="70" y1="90" x2="20" y2="90" stroke="#dc2626" stroke-width="2"/>
+              <text x="18" y="80" font-size="11" font-family="monospace" font-weight="bold" fill="#dc2626">Cout</text>
+            </svg>
+          </div>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-indigo-600"></span>
+                <span>HDL Design Code, Testbenches &amp; Tool Scripts</span>
+              </h2>
+              
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">fa1.v — Single-Bit Full Adder (Dataflow Modeling)</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-1-0')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-1-0">// Single-bit Full Adder using Dataflow Modeling
+module fa(
+    input A, B, Cin,
+    output S, Cout
+);
+    assign S    = A ^ B ^ Cin;
+    assign Cout = (A &amp; B) | (Cin &amp; (A ^ B));
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">fa4.v — 4-Bit Ripple Carry Adder (Structural Modeling)</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-1-1')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-1-1">// 4-bit Ripple Carry Adder instantiating four 1-bit Full Adders
+module fa4(
+    input [3:0] A, B,
+    input Cin,
+    output [3:0] Sum,
+    output Cout
+);
+    // Intermediate carry wires connecting adjacent stages
+    wire c0, c1, c2;
+
+    fa adder0(A[0], B[0], Cin, Sum[0], c0);
+    fa adder1(A[1], B[1], c0,  Sum[1], c1);
+    fa adder2(A[2], B[2], c1,  Sum[2], c2);
+    fa adder3(A[3], B[3], c2,  Sum[3], Cout);
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">fa4_test.v — Verilog Testbench for 4-Bit RCA</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-1-2')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-1-2">module RCA_test;
+    reg [3:0] A, B;
+    reg Cin;
+    wire [3:0] sum;
+    wire Cout;
+
+    // Instantiate the Device Under Test (DUT)
+    fa4 dut(A, B, Cin, sum, Cout);
+
+    initial begin
+        // Apply test vectors
+        Cin = 0;
+        A = 10; B = 3;  #20;
+        A = 3;  B = 5;  #20;
+        A = 1;  B = 4;  #20;
+        A = 11; B = 12; #20;
+        A = 4;  B = 11; #20;
+        $finish;
+    end
+
+    // Console text monitor
+    initial begin
+        $monitor("A=%b, B=%b, Cin=%b, Sum=%b, Cout=%b", A, B, Cin, sum, Cout);
+    end
+endmodule</code></pre>
+                  </div>
+                
+            </section>
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span>Open Xilinx Vivado, click <strong>Create New Project</strong>, name the project <code>RCA</code>, and select <strong>RTL Project</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span>In <em>Add Sources</em>, create a design file named <code>fa1.v</code>. In part selection, choose Family: <strong>Artix-7</strong>, Package: <strong>csg324</strong>, Speed Grade: <strong>-1</strong> (<code>xc7a100tcsg324-1</code>).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span>Define module ports <code>A, B, Cin</code> (inputs) and <code>S, Cout</code> (outputs), then enter the Dataflow Verilog code for <code>fa</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span>Run <strong>Synthesis</strong>, expand <strong>RTL Analysis &rarr; Open Elaborated Design &rarr; Schematic</strong> to inspect the synthesized gate netlist.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span>Click <strong>Add Sources &rarr; Add or create design sources</strong>, create <code>fa4.v</code> with ports <code>A[3:0], B[3:0], Cin</code> and outputs <code>Sum[3:0], Cout</code>, and enter the Structural RCA code. Verify that <code>fa4</code> automatically becomes the top module.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    6
+                  </span>
+                  <span>Reload the Elaborated Design schematic to observe the cascaded four full-adder blocks.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    7
+                  </span>
+                  <span>Add a Simulation Source named <code>fa4_test.v</code> (no ports needed) and paste the <code>RCA_test</code> testbench code.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    8
+                  </span>
+                  <span>Click <strong>Simulation &rarr; Run Simulation &rarr; Run Behavioral Simulation</strong>. Verify the waveforms and Tcl console output.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    9
+                  </span>
+                  <span><strong>FPGA Implementation:</strong> Expand <strong>Open Synthesized Design &rarr; Constraint Wizard</strong> (or switch layout to <em>I/O Planning</em>).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    10
+                  </span>
+                  <span>Assign Nexys-4 DDR slide switches to <code>A[3:0]</code>, <code>B[3:0]</code>, <code>Cin</code>, and onboard LEDs to <code>Sum[3:0]</code>, <code>Cout</code> with I/O Standard set to <strong>LVCMOS33</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    11
+                  </span>
+                  <span>Save the XDC constraints file, then run <strong>Implementation &rarr; Generate Bitstream</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    12
+                  </span>
+                  <span>Connect the Nexys-4 DDR board via USB, power it ON, open <strong>Hardware Manager &rarr; Open Target &rarr; Auto Connect &rarr; Program Device</strong>, and verify hardware addition using switches and LEDs.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-amber-500"></span>
+                <span>Pin Mapping &amp; Observation Tables</span>
+              </h2>
+              
+                <div>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-2">Table 1.1: Digilent Nexys-4 DDR Pin Reference (Switches & LEDs)</p>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                      <thead class="bg-slate-100 text-slate-800 font-semibold">
+                        <tr>
+                          <th class="px-4 py-3 text-left">Signal Port</th><th class="px-4 py-3 text-left">Board Peripheral</th><th class="px-4 py-3 text-left">FPGA Pin</th><th class="px-4 py-3 text-left">I/O Standard</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">A[0] – A[3]</td><td class="px-4 py-2.5 font-mono text-slate-700">Switches SW0 – SW3</td><td class="px-4 py-2.5 font-mono text-slate-700">J15, L16, M13, R15</td><td class="px-4 py-2.5 font-mono text-slate-700">LVCMOS33</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">B[0] – B[3]</td><td class="px-4 py-2.5 font-mono text-slate-700">Switches SW4 – SW7</td><td class="px-4 py-2.5 font-mono text-slate-700">R17, T18, U18, R13</td><td class="px-4 py-2.5 font-mono text-slate-700">LVCMOS33</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Cin</td><td class="px-4 py-2.5 font-mono text-slate-700">Switch SW8</td><td class="px-4 py-2.5 font-mono text-slate-700">T8</td><td class="px-4 py-2.5 font-mono text-slate-700">LVCMOS33</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Sum[0] – Sum[3]</td><td class="px-4 py-2.5 font-mono text-slate-700">LEDs LD0 – LD3</td><td class="px-4 py-2.5 font-mono text-slate-700">H17, K15, J13, N14</td><td class="px-4 py-2.5 font-mono text-slate-700">LVCMOS33</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Cout</td><td class="px-4 py-2.5 font-mono text-slate-700">LED LD4</td><td class="px-4 py-2.5 font-mono text-slate-700">R18</td><td class="px-4 py-2.5 font-mono text-slate-700">LVCMOS33</td>
+                          </tr>
+                        
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              
+            </section>
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Design a 4-bit combined Adder-Subtractor circuit using 1-bit full adders and XOR gates controlled by a mode input <code>M</code> (M=0 for Addition, M=1 for Subtraction). Implement it in Verilog and verify via a testbench.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>What is the difference between Verilog HDL and sequential software languages such as C or Java?</li><li>What is RTL Synthesis?</li><li>What is an FPGA and how do Look-Up Tables (LUTs) implement combinational logic?</li><li>Write the Boolean expressions for a Full Adder and a Full Subtractor.</li><li>Design a 1-bit Full Adder using two Half Adders and write its structural Verilog code.</li><li>Design a 1-bit Full Adder using gate-level modeling primitives and test it.</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="practice0.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Practice session Verilog, Vivado</span>
+              </a>
+            
+
+            
+              <a href="expt2.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-02 (JK Flip-Flop & Counter (ILA)) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

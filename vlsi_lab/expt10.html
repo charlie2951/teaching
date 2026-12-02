@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-10: Open-Ended Exp II (Analog/CMOS) | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; color: #000000 ;
+    opacity: 1 ;}
+    pre {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 500;
+  }
+  pre *, code * {
+    color: #000000 !important;
+  }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt9.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-09
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-10 / Expt-10</span>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-10</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Open-Ended (CMOS)</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Open-Ended Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Open-Ended Experiment II: Custom CMOS Analog / Mixed-Signal Circuit Design & Characterization
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To design, size, and characterize a custom transistor-level CMOS circuit in Cadence Virtuoso (gpdk180) using DC, Transient, and Parametric Spectre simulations, evaluating key metrics such as propagation delay, dynamic power, Power-Delay Product (PDP), or voltage gain.</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Cadence Virtuoso IC618, Spectre APS Simulator, Virtuoso Calculator (gpdk180)</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3"><strong>Open-Ended Experiment II</strong> synthesizes Course Outcomes <strong>CO1, CO4, and CO6</strong> by challenging students to design a transistor-level CMOS circuit in the <strong>180 nm (gpdk180)</strong> process. Students calculate initial transistor aspect ratios (W/L), construct the schematic in Virtuoso, and optimize circuit metrics using ADE-L parametric sweeps.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track A: Transmission-Gate 2:1 MUX &amp; XOR Gate</div>
+              <p class="text-xs text-amber-800">Design a low-transistor-count 2:1 Multiplexer and XOR gate using complementary NMOS/PMOS transmission gates and compare delay &amp; PDP against static CMOS.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track B: 5-Stage CMOS Ring Oscillator</div>
+              <p class="text-xs text-amber-800">Cascade five matched CMOS inverters in a closed feedback loop, measure oscillation frequency f<sub>osc</sub> = 1/(2&middot;N&middot;t<sub>p</sub>), and analyze frequency vs. V<sub>DD</sub>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track C: 6T SRAM Bit-Cell Stability &amp; Read/Write</div>
+              <p class="text-xs text-amber-800">Design a 6-transistor SRAM cell with cross-coupled inverters and NMOS access transistors; verify read stability and write-0/write-1 operations.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-bold text-amber-900 text-sm mb-1">Track D: Common-Source Amplifier with Active Load</div>
+              <p class="text-xs text-amber-800">Design an NMOS common-source amplifier with a PMOS current-source load; perform DC operating point, AC frequency response (gain &amp; 3-dB bandwidth), and transient swing tests.</p>
+            </div>
+          </div>
+        
+            </div>
+            
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 my-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 10.1: Full-Custom CMOS Analog/Mixed-Signal Flow (Virtuoso gpdk180)</p>
+          <svg viewBox="0 0 660 120" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <rect x="20" y="30" width="130" height="60" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="85" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#5b21b6">1. Transistor Sizing</text>
+            <text x="85" y="72" text-anchor="middle" font-size="9" fill="#6d28d9">W/L Calculation</text>
+            <line x1="150" y1="60" x2="180" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="180" y="30" width="135" height="60" rx="8" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/>
+            <text x="247" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">2. Schematic</text>
+            <text x="247" y="72" text-anchor="middle" font-size="9" fill="#0284c7">Virtuoso Composer</text>
+            <line x1="315" y1="60" x2="345" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="345" y="30" width="135" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="412" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">3. ADE-L Spectre</text>
+            <text x="412" y="72" text-anchor="middle" font-size="9" fill="#047857">DC / Tran / Param</text>
+            <line x1="480" y1="60" x2="510" y2="60" stroke="#64748b" stroke-width="2"/>
+            <rect x="510" y="30" width="130" height="60" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+            <text x="575" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#9f1239">4. Metrics</text>
+            <text x="575" y="72" text-anchor="middle" font-size="9" fill="#be123c">Delay, Power, PDP</text>
+          </svg>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span><strong>Circuit Selection &amp; Hand Sizing:</strong> Select a CMOS analog or mixed-signal circuit track and determine transistor W/L ratios for balanced drive strength or desired biasing.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span><strong>Schematic Capture:</strong> Create a new library/cellview attached to <code>gpdk180</code> in Cadence Virtuoso and wire the schematic with clean net labels.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span><strong>Simulation Setup (ADE-L):</strong> Configure appropriate Spectre analyses (DC sweep, Transient switching with <code>vpulse</code>, or AC small-signal analysis) at V<sub>DD</sub> = 1.8V.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span><strong>Metric Extraction:</strong> Use the Virtuoso Calculator to measure propagation delays (t<sub>pHL</sub>, t<sub>pLH</sub>), average power dissipation (P<sub>avg</sub>), Power-Delay Product (PDP = P<sub>avg</sub> &times; t<sub>p</sub>), or small-signal gain (dB).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span><strong>Parametric Optimization:</strong> Sweep a key design variable (such as transistor width W, load capacitance C<sub>L</sub>, or supply voltage V<sub>DD</sub>) and plot the resulting trade-off curve.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-amber-500"></span>
+                <span>Pin Mapping &amp; Observation Tables</span>
+              </h2>
+              
+                <div>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-2">Table 10.1: Evaluation Rubric for Open-Ended Experiment II</p>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                      <thead class="bg-slate-100 text-slate-800 font-semibold">
+                        <tr>
+                          <th class="px-4 py-3 text-left">Assessment Criterion</th><th class="px-4 py-3 text-left">Weightage</th><th class="px-4 py-3 text-left">Expected Deliverables</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Transistor-Level Schematic & W/L Sizing Rationale</td><td class="px-4 py-2.5 font-mono text-slate-700">25%</td><td class="px-4 py-2.5 font-mono text-slate-700">Clean Virtuoso schematic with justified device dimensions</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Spectre Simulation Setup (DC / Transient / AC)</td><td class="px-4 py-2.5 font-mono text-slate-700">30%</td><td class="px-4 py-2.5 font-mono text-slate-700">Verified input/output waveforms across operating regimes</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Quantitative Metric & Parametric Trade-Off Analysis</td><td class="px-4 py-2.5 font-mono text-slate-700">30%</td><td class="px-4 py-2.5 font-mono text-slate-700">Calculator measurements (Delay, Power, PDP, or Gain/BW)</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">Technical Report & Viva-Voce Defense</td><td class="px-4 py-2.5 font-mono text-slate-700">15%</td><td class="px-4 py-2.5 font-mono text-slate-700">Clear analysis of non-idealities and design conclusions</td>
+                          </tr>
+                        
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              
+            </section>
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Submit a complete characterization report including your Virtuoso schematic, annotated Spectre waveforms, parametric sweep plot, and a table of extracted circuit performance metrics.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>What is Power-Delay Product (PDP), and why is it considered a fundamental figure of merit in digital CMOS design?</li><li>Why does a single NMOS pass transistor suffer a threshold voltage drop (VDD - Vth) when passing a logic 1, and how does a CMOS transmission gate solve this?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="expt9.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Expt-09 (Open-Ended Exp I (Digital VLSI))</span>
+              </a>
+            
+
+            
+              <a href="index.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>All Experiments Completed &bull; Return to Index</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

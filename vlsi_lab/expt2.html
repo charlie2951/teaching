@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-02: JK Flip-Flop & Counter (ILA) | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; color: #000000 ;
+    opacity: 1 ;}
+    pre {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 500;
+  }
+  pre *, code * {
+    color: #000000 !important;
+  }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt1.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-01
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-02 / Expt-10</span>
+              
+                <a href="expt3.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-03 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-02</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Xilinx Vivado</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Core Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Behavioral Modeling: Flip-Flops and 4-Bit Up/Down Counter with Integrated Logic Analyzer (ILA)
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To understand Behavioral Modeling in Verilog HDL, design and simulate a JK Flip-Flop and a 4-bit Up/Down Counter, implement a 100MHz-to-1Hz clock divider on FPGA, and perform real-time hardware debugging using Vivado Integrated Logic Analyzer (ILA).</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Xilinx Vivado 2016.3 | Hardware: Digilent Nexys-4 DDR (100 MHz onboard oscillator at pin E3)</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3"><strong>Behavioral Modeling</strong> describes digital systems at an algorithmic level using procedural blocks (<code>always</code> and <code>initial</code>). Sequential elements triggered on clock edges use non-blocking assignments (<code>&lt;=</code>) to avoid race conditions.</p>
+          <p>Because the Nexys-4 DDR onboard crystal oscillator runs at <strong>100 MHz</strong> (10 ns period), human eyes cannot perceive LED transitions directly. Dividing the 100 MHz clock by <strong>50 &times; 10<sup>6</sup></strong> toggles an auxiliary clock every 0.5 seconds, yielding a visible <strong>1 Hz</strong> (1-second period) counter clock. Additionally, Vivado's <strong>Integrated Logic Analyzer (ILA)</strong> IP core embeds an on-chip oscilloscope inside the FPGA fabric to capture real-time internal signals over JTAG.</p>
+        
+            </div>
+            
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 my-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 2.1: 4-Bit Synchronous Up/Down Counter Simulation Waveform</p>
+          <svg viewBox="0 0 680 190" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <!-- Labels -->
+            <text x="15" y="35" font-size="11" font-family="monospace" font-weight="bold" fill="#0f172a">clk</text>
+            <text x="15" y="75" font-size="11" font-family="monospace" font-weight="bold" fill="#dc2626">rst</text>
+            <text x="15" y="115" font-size="11" font-family="monospace" font-weight="bold" fill="#2563eb">updown</text>
+            <text x="15" y="158" font-size="11" font-family="monospace" font-weight="bold" fill="#059669">count[3:0]</text>
+            <!-- Clock wave -->
+            <polyline points="85,40 105,40 105,20 125,20 125,40 145,40 145,20 165,20 165,40 185,40 185,20 205,20 205,40 225,40 225,20 245,20 245,40 265,40 265,20 285,20 285,40 305,40 305,20 325,20 325,40 345,40 345,20 365,20 365,40 385,40 385,20 405,20 405,40 425,40 425,20 445,20 445,40 465,40 465,20 485,20 485,40 505,40 505,20 525,20 525,40 545,40 545,20 565,20 565,40 585,40 585,20 605,20 605,40 645,40" fill="none" stroke="#334155" stroke-width="1.8"/>
+            <!-- rst wave -->
+            <polyline points="85,60 185,60 185,80 645,80" fill="none" stroke="#dc2626" stroke-width="2"/>
+            <!-- updown wave -->
+            <polyline points="85,100 385,100 385,120 645,120" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <text x="235" y="95" font-size="9" fill="#2563eb">UP Mode (1)</text>
+            <text x="485" y="114" font-size="9" fill="#2563eb">DOWN Mode (0)</text>
+            <!-- count bus -->
+            <polygon points="85,145 185,145 190,155 185,165 85,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="135" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">0000 (0)</text>
+            <polygon points="190,155 195,145 225,145 230,155 225,165 195,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="210" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">1</text>
+            <polygon points="230,155 235,145 265,145 270,155 265,165 235,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="250" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">2</text>
+            <polygon points="270,155 275,145 305,145 310,155 305,165 275,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="290" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">3</text>
+            <polygon points="310,155 315,145 345,145 350,155 345,165 315,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="330" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">4</text>
+            <polygon points="350,155 355,145 385,145 390,155 385,165 355,165" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="370" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#065f46">5</text>
+            <!-- Down counting -->
+            <polygon points="390,155 395,145 425,145 430,155 425,165 395,165" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="410" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">4</text>
+            <polygon points="430,155 435,145 465,145 470,155 465,165 435,165" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="450" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">3</text>
+            <polygon points="470,155 475,145 505,145 510,155 505,165 475,165" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="490" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">2</text>
+            <polygon points="510,155 515,145 545,145 550,155 545,165 515,165" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="530" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">1</text>
+            <polygon points="550,155 555,145 645,145 645,165 555,165" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="600" y="159" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">0000 (0)</text>
+          </svg>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-indigo-600"></span>
+                <span>HDL Design Code, Testbenches &amp; Tool Scripts</span>
+              </h2>
+              
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">jkff.v — JK Flip-Flop (Behavioral Modeling)</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-2-0')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-2-0">module JKFF(
+    input j, k, clk,
+    output reg q,
+    output qbar
+);
+    initial q = 0;
+    assign qbar = ~q;
+
+    always @(posedge clk) begin
+        case ({j, k})
+            2'b00: q &lt;= q;   // Hold state
+            2'b01: q &lt;= 0;   // Reset
+            2'b10: q &lt;= 1;   // Set
+            2'b11: q &lt;= ~q;  // Toggle
+        endcase
+    end
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">jkff_test.v — JK Flip-Flop Testbench</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-2-1')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-2-1">module jkff_test();
+    reg j, k, clk;
+    wire q, qbar;
+
+    JKFF dut(j, k, clk, q, qbar);
+
+    initial begin
+        clk = 0;
+        j = 0; k = 0;
+        #20 j = 0; k = 1;
+        #20 j = 1; k = 0;
+        #20 j = 1; k = 1;
+        #100 $finish;
+    end
+
+    // Generate clock with 20ns period
+    always #10 clk = ~clk;
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">updown_sim.v — 4-Bit Up/Down Counter (For Simulation)</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-2-2')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-2-2">module updown(
+    input rst, clk, updown,
+    output reg [3:0] count
+);
+    initial count = 0;
+
+    always @(posedge clk) begin
+        if (rst)
+            count &lt;= 0;
+        else begin
+            if (updown)
+                count &lt;= count + 1;
+            else
+                count &lt;= count - 1;
+        end
+    end
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">updown_test.v — Testbench for 4-Bit Up/Down Counter</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-2-3')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-2-3">module updown_test();
+    reg rst, clk, updown;
+    wire [3:0] count;
+
+    updown UUT(rst, clk, updown, count);
+
+    initial begin
+        rst = 1; clk = 0; updown = 1;
+        #50  rst = 0;
+        #100 updown = 0;
+        #200 $finish;
+    end
+
+    always #10 clk = ~clk;
+endmodule</code></pre>
+                  </div>
+                
+                  <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-950 shadow-md">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-navy-900 border-b border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-semibold text-sky-300">updown_fpga.v — FPGA Implementation with 100MHz-to-1Hz Clock Divider</span>
+                        <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">verilog</span>
+                      </div>
+                      <button onclick="copyCodeBlock('code-2-4')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-1.5 no-print">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code id="code-2-4">module updown(
+    input rst, clk, updown,
+    output reg [3:0] count
+);
+    reg auxclk;
+    reg [27:0] divcount;
+
+    initial begin
+        count    = 0;
+        divcount = 0;
+        auxclk   = 0;
+    end
+
+    // Clock divider: 100MHz / (2 * 50,000,000) = 1Hz
+    always @(posedge clk) begin
+        if (divcount == 50000000) begin
+            divcount &lt;= 0;
+            auxclk   &lt;= ~auxclk;
+        end else begin
+            divcount &lt;= divcount + 1;
+        end
+    end
+
+    // Main 4-bit Up/Down Counter driven by 1Hz auxclk
+    always @(posedge auxclk) begin
+        if (rst)
+            count &lt;= 0;
+        else begin
+            if (updown)
+                count &lt;= count + 1;
+            else
+                count &lt;= count - 1;
+        end
+    end
+endmodule</code></pre>
+                  </div>
+                
+            </section>
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span>Create a Vivado RTL project, write and simulate <code>JKFF</code> and <code>jkff_test</code> using Behavioral Simulation.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span>Create the <code>updown</code> counter module and <code>updown_test</code> testbench; verify up-counting and down-counting waveforms.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span>Update <code>updown.v</code> with the <code>divcount == 50000000</code> clock divider for hardware visualization.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span>Synthesize the design, open <strong>Synthesized Design &rarr; Constraint Wizard</strong>, map <code>clk</code> to pin <code>E3</code> (100 MHz clock), <code>rst</code> and <code>updown</code> to switches, and <code>count[3:0]</code> to 4 LEDs (LVCMOS33). Save constraints.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span>Generate Bitstream, open <strong>Hardware Manager</strong>, program the Nexys-4 DDR board, and observe the 1-second binary count on LEDs.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    6
+                  </span>
+                  <span><strong>Debugging with Integrated Logic Analyzer (ILA):</strong> Open <strong>IP Catalog</strong>, search for <strong>ILA (Integrated Logic Analyzer)</strong>, and double-click it.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    7
+                  </span>
+                  <span>Set <em>Number of Probes</em> to <code>1</code> and under the <strong>Probe_Ports</strong> tab set <code>PROBE0 Width</code> to <code>4</code> (matching the 4-bit <code>count</code> bus). Click <strong>OK &rarr; Generate</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    8
+                  </span>
+                  <span>Instantiate the generated ILA IP core inside your top module connecting <code>.clk(clk)</code> and <code>.probe0(count)</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    9
+                  </span>
+                  <span>Re-run <strong>Synthesis, Implementation, and Generate Bitstream</strong>. Notice both <code>.bit</code> and <code>.ltx</code> (debug probes) files are loaded during <strong>Program Device</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    10
+                  </span>
+                  <span>In the Hardware Manager ILA waveform window, click the <strong>Run Trigger Immediate</strong> (or Trigger) icon to capture live hardware counter waveforms directly from the FPGA.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Design a Mod-10 (Decade) asynchronous up-counter in Verilog HDL, write a testbench to verify counting from 0000 to 1001, and verify reset rollover.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>What is the difference between blocking (=) and non-blocking (<=) assignments in Verilog?</li><li>Why is a clock divider necessary when testing sequential counters on an FPGA with LEDs?</li><li>How does the Vivado Integrated Logic Analyzer (ILA) capture internal signals without external oscilloscope probes?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="expt1.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Expt-01 (4-Bit Ripple Carry Adder)</span>
+              </a>
+            
+
+            
+              <a href="expt3.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-03 (4-Bit IP Core Multiplier) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

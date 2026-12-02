@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-04: CMOS Inverter DC Analysis | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt3.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-03
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-04 / Expt-10</span>
+              
+                <a href="expt5.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-05 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-04</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Core Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              CMOS Inverter DC Analysis (VTC Curve, Noise Margins & Wp/Wn Sizing)
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">1. To study the Voltage Transfer Characteristics (VTC) of a CMOS inverter.
+2. To calculate the Noise Margins (NML and NMH) from the VTC curve.
+3. To observe the shift in the VTC curve for different PMOS-to-NMOS width ratios (Wp/Wn).</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Cadence Virtuoso IC618, Spectre Simulator, gpdk180 & analogLib libraries</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Cadence Virtuoso Tutorial: CMOS Inverter DC & Parametric Analysis</h2>
+                </div>
+                <a href="https://youtu.be/J2M7MSwbZV0" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-600 hover:underline">
+                  Open on YouTube &nearr;
+                </a>
+              </div>
+              <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+                <iframe class="w-full h-full" src="https://www.youtube.com/embed/J2M7MSwbZV0" title="Cadence Virtuoso Tutorial: CMOS Inverter DC & Parametric Analysis" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            </section>
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3">A <strong>CMOS Inverter</strong> consists of a pull-up PMOS transistor (source connected to V<sub>DD</sub>) and a pull-down NMOS transistor (source connected to GND) sharing a common gate input (V<sub>in</sub>) and common drain output (V<sub>out</sub>). Because one transistor is always OFF in steady state, static power dissipation is nearly zero.</p>
+          <p class="mb-3">The <strong>Voltage Transfer Characteristic (VTC)</strong> plots V<sub>out</sub> against V<sub>in</sub> as V<sub>in</sub> sweeps from 0 V to V<sub>DD</sub> (1.8 V). The unity-gain points where slope <strong>dV<sub>out</sub>/dV<sub>in</sub> = &minus;1</strong> define the critical input voltages <strong>V<sub>IL</sub></strong> and <strong>V<sub>IH</sub></strong>, from which Noise Margins are computed:</p>
+          <div class="bg-slate-100 border-l-4 border-purple-600 p-4 rounded-r-xl my-3 font-mono text-sm">
+            <div>NM<sub>L</sub> (Noise Margin Low) &nbsp;= V<sub>IL</sub> &minus; V<sub>OL</sub></div>
+            <div>NM<sub>H</sub> (Noise Margin High) = V<sub>OH</sub> &minus; V<sub>IH</sub></div>
+            <div class="text-xs text-slate-600 mt-1">For an ideal CMOS inverter: V<sub>OH</sub> = V<sub>DD</sub> = 1.8V and V<sub>OL</sub> = 0V.</div>
+          </div>
+          <p>Because hole mobility (&mu;<sub>p</sub>) in PMOS is roughly 2&times; to 2.5&times; lower than electron mobility (&mu;<sub>n</sub>) in NMOS, increasing <strong>W<sub>p</sub>/W<sub>n</sub></strong> shifts the switching threshold V<sub>M</sub> toward V<sub>DD</sub>/2 (0.9 V), producing a symmetric VTC.</p>
+        
+            </div>
+            
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 4.1: CMOS Inverter Schematic (gpdk180)</p>
+            <svg viewBox="0 0 340 240" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+              <!-- VDD rail -->
+              <line x1="140" y1="22" x2="220" y2="22" stroke="#dc2626" stroke-width="3"/>
+              <text x="180" y="15" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">VDD = 1.8V</text>
+              <line x1="180" y1="22" x2="180" y2="48" stroke="#0f172a" stroke-width="2"/>
+              <!-- PMOS -->
+              <line x1="155" y1="56" x2="155" y2="96" stroke="#7c3aed" stroke-width="2.5"/>
+              <circle cx="150" cy="76" r="4" fill="white" stroke="#7c3aed" stroke-width="2"/>
+              <line x1="162" y1="54" x2="162" y2="98" stroke="#7c3aed" stroke-width="2.5"/>
+              <line x1="162" y1="60" x2="180" y2="60" stroke="#0f172a" stroke-width="2"/>
+              <line x1="180" y1="48" x2="180" y2="60" stroke="#0f172a" stroke-width="2"/>
+              <line x1="162" y1="92" x2="180" y2="92" stroke="#0f172a" stroke-width="2"/>
+              <text x="200" y="75" font-size="11" font-weight="bold" fill="#7c3aed">PMOS</text>
+              <text x="200" y="88" font-size="9" fill="#64748b">Wp = 2u..10u</text>
+              <!-- Output node -->
+              <line x1="180" y1="92" x2="180" y2="148" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="180" cy="120" r="3.5" fill="#059669"/>
+              <line x1="180" y1="120" x2="265" y2="120" stroke="#059669" stroke-width="2"/>
+              <text x="272" y="124" font-size="11" font-weight="bold" fill="#059669">Vout</text>
+              <!-- NMOS -->
+              <line x1="155" y1="144" x2="155" y2="184" stroke="#0284c7" stroke-width="2.5"/>
+              <line x1="162" y1="142" x2="162" y2="186" stroke="#0284c7" stroke-width="2.5"/>
+              <line x1="162" y1="148" x2="180" y2="148" stroke="#0f172a" stroke-width="2"/>
+              <line x1="162" y1="180" x2="180" y2="180" stroke="#0f172a" stroke-width="2"/>
+              <line x1="180" y1="180" x2="180" y2="205" stroke="#0f172a" stroke-width="2"/>
+              <text x="200" y="165" font-size="11" font-weight="bold" fill="#0284c7">NMOS</text>
+              <text x="200" y="178" font-size="9" fill="#64748b">Wn = 2um</text>
+              <!-- Common Gate Input -->
+              <line x1="115" y1="76" x2="146" y2="76" stroke="#0f172a" stroke-width="2"/>
+              <line x1="115" y1="164" x2="155" y2="164" stroke="#0f172a" stroke-width="2"/>
+              <line x1="115" y1="76" x2="115" y2="164" stroke="#0f172a" stroke-width="2"/>
+              <line x1="65" y1="120" x2="115" y2="120" stroke="#0f172a" stroke-width="2"/>
+              <text x="32" y="124" font-size="11" font-weight="bold" fill="#0f172a">Vin</text>
+              <!-- Ground -->
+              <line x1="168" y1="205" x2="192" y2="205" stroke="#0f172a" stroke-width="2"/>
+              <line x1="173" y1="211" x2="187" y2="211" stroke="#0f172a" stroke-width="2"/>
+              <line x1="177" y1="217" x2="183" y2="217" stroke="#0f172a" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 4.2: Voltage Transfer Characteristic (VTC) &amp; Noise Margins</p>
+            <svg viewBox="0 0 340 240" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+              <!-- Axes -->
+              <line x1="48" y1="195" x2="310" y2="195" stroke="#334155" stroke-width="2"/>
+              <line x1="48" y1="25" x2="48" y2="195" stroke="#334155" stroke-width="2"/>
+              <!-- VTC Curve -->
+              <path d="M 48 40 L 145 43 Q 168 45 178 115 Q 188 188 212 191 L 300 193" fill="none" stroke="#0284c7" stroke-width="3"/>
+              <!-- VIL & VIH Dashed Lines -->
+              <line x1="158" y1="45" x2="158" y2="195" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+              <circle cx="158" cy="48" r="3.5" fill="#dc2626"/>
+              <text x="152" y="208" text-anchor="middle" font-size="10" font-weight="bold" fill="#dc2626">VIL</text>
+
+              <line x1="198" y1="185" x2="198" y2="195" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3"/>
+              <circle cx="198" cy="186" r="3.5" fill="#059669"/>
+              <text x="204" y="208" text-anchor="middle" font-size="10" font-weight="bold" fill="#059669">VIH</text>
+
+              <text x="22" y="44" font-size="10" font-weight="bold" fill="#334155">VOH</text>
+              <text x="22" y="196" font-size="10" font-weight="bold" fill="#334155">VOL</text>
+              <text x="180" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Input Voltage Vin (0 to 1.8V)</text>
+              <text x="14" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b" transform="rotate(-90 14 115)">Vout (V)</text>
+              <text x="235" y="75" font-size="9" fill="#0369a1">Slope = -1 at VIL, VIH</text>
+            </svg>
+          </div>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span>Design the CMOS inverter schematic in Cadence Virtuoso using <code>pmos</code> and <code>nmos</code> from <strong>gpdk180</strong>, and <code>vdc</code>, <code>gnd</code> from <strong>analogLib</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span>Set supply voltage <strong>VDD = 1.8V</strong> and keep default NMOS width <code>Wn = 2u</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span>Open <strong>ADE L</strong> and perform a <strong>DC Analysis</strong> by sweeping input voltage <code>Vin</code> from <code>0</code> to <code>1.8V</code>. Plot V<sub>out</sub> vs V<sub>in</sub> to observe the VTC curve.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span>Open the <strong>Virtuoso Calculator</strong>, compute the derivative <code>deriv(VT("/Vout"))</code>, plot it, and place markers at <strong>y = &minus;1</strong> to extract <strong>V<sub>IL</sub></strong> and <strong>V<sub>IH</sub></strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span>In the schematic, edit the PMOS width property to a design variable named <code>Wp</code>. In ADE L, select <strong>Variables &rarr; Copy From Cellview</strong> (default <code>2u</code>).</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    6
+                  </span>
+                  <span>Open <strong>Tools &rarr; Parametric Analysis</strong>, sweep variable <code>Wp</code> from <code>2u</code> to <code>10u</code> (step size 2u), and run to observe the VTC curve shifting toward the ideal midpoint.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-1.5 h-6 rounded-full bg-purple-600"></span>
+                  <span>Interactive Noise Margin Observation Table</span>
+                </h2>
+                <span class="text-xs font-medium text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">Enter VIL &amp; VIH to auto-compute NMH &amp; NML</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">Table 4.1: Interactive Noise Margin Observation & Auto-Calculator (VOH = 1.8V, VOL = 0V)</p>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                  <thead class="bg-slate-100 text-slate-800 font-semibold">
+                    <tr>
+                      <th class="px-3 py-3 text-left">Wn (um)</th><th class="px-3 py-3 text-left">Wp (um)</th><th class="px-3 py-3 text-left">VIL (V)</th><th class="px-3 py-3 text-left">VIH (V)</th><th class="px-3 py-3 text-left">VDD (V)</th><th class="px-3 py-3 text-left">NMH = VOH - VIH (V)</th><th class="px-3 py-3 text-left">NML = VIL - VOL (V)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    
+                      <tr>
+                        <td class="px-3 py-2.5 font-mono">2um (default)</td>
+                        <td class="px-3 py-2.5 font-mono font-bold text-purple-700">2um</td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 0.72"
+                                 oninput="updateNoiseMargin(0, 'vil', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 1.05"
+                                 oninput="updateNoiseMargin(0, 'vih', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2.5 font-mono">1.8V</td>
+                        <td id="nmh-0" class="px-3 py-2.5 font-mono font-bold text-emerald-700">—</td>
+                        <td id="nml-0" class="px-3 py-2.5 font-mono font-bold text-sky-700">—</td>
+                      </tr>
+                    
+                      <tr>
+                        <td class="px-3 py-2.5 font-mono">2um</td>
+                        <td class="px-3 py-2.5 font-mono font-bold text-purple-700">4um</td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 0.72"
+                                 oninput="updateNoiseMargin(1, 'vil', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 1.05"
+                                 oninput="updateNoiseMargin(1, 'vih', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2.5 font-mono">1.8V</td>
+                        <td id="nmh-1" class="px-3 py-2.5 font-mono font-bold text-emerald-700">—</td>
+                        <td id="nml-1" class="px-3 py-2.5 font-mono font-bold text-sky-700">—</td>
+                      </tr>
+                    
+                      <tr>
+                        <td class="px-3 py-2.5 font-mono">2um</td>
+                        <td class="px-3 py-2.5 font-mono font-bold text-purple-700">6um</td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 0.72"
+                                 oninput="updateNoiseMargin(2, 'vil', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2">
+                          <input type="number" step="0.01" min="0" max="1.8" placeholder="e.g. 1.05"
+                                 oninput="updateNoiseMargin(2, 'vih', this.value)"
+                                 class="w-24 px-2 py-1 rounded border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                        </td>
+                        <td class="px-3 py-2.5 font-mono">1.8V</td>
+                        <td id="nmh-2" class="px-3 py-2.5 font-mono font-bold text-emerald-700">—</td>
+                        <td id="nml-2" class="px-3 py-2.5 font-mono font-bold text-sky-700">—</td>
+                      </tr>
+                    
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Complete Table 4.1 with your simulated VIL and VIH values from Cadence Calculator and write your conclusion on how Wp/Wn sizing affects switching threshold and noise margins.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>How are VIL and VIH mathematically defined on the CMOS inverter VTC curve?</li><li>Why does increasing Wp/Wn shift the VTC curve to the right (toward higher input voltage)?</li><li>What happens to the noise margins if the inverter VTC is heavily skewed?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="expt3.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Expt-03 (4-Bit IP Core Multiplier)</span>
+              </a>
+            
+
+            
+              <a href="expt5.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-05 (CMOS Inverter Transient Delay) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>

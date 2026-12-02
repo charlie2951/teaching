@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expt-05: CMOS Inverter Transient Delay | EC39006 VLSI Design Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; }
+    .circuit-grid { background-color: #0b1426; background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white py-4 px-6 shadow">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="font-bold text-lg">EC39006 — VLSI Design Laboratory</a>
+      <a href="index.html" class="text-xs bg-sky-600 px-3 py-1.5 rounded-lg font-semibold">Course Index</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    
+        <article class="space-y-6 animate-fadeIn">
+          <!-- Top Breadcrumb & Navigation Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm no-print">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              <span>Back to Course Index</span>
+            </a>
+            <div class="flex items-center gap-2">
+              
+                <a href="expt4.html" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                  &larr; Expt-04
+                </a>
+              
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">Expt-05 / Expt-10</span>
+              
+                <a href="expt6.html" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-sky-600 text-xs font-semibold text-white transition">
+                  Expt-06 &rarr;
+                </a>
+              
+            </div>
+          </div>
+
+          <!-- Experiment Header Card -->
+          <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-lg bg-navy-900 text-sky-300">Expt-05</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border bg-purple-50 text-purple-700 border-purple-200">Cadence Virtuoso</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Core Experiment</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Transient Analysis of CMOS Inverter and Calculation of Propagation Delay
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Objective</span>
+                <p class="text-slate-700 whitespace-pre-line leading-relaxed">To perform transient switching analysis of a CMOS inverter in Cadence Virtuoso (gpdk180), measure high-to-low (tPHL) and low-to-high (tPLH) propagation delays, and evaluate the impact of load capacitance (Cload).</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Software &amp; Hardware Environment</span>
+                <p class="text-slate-700 leading-relaxed">Cadence Virtuoso IC618, Spectre Simulator, gpdk180 & analogLib libraries</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Embedded YouTube Video Tutorial (if available) -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Cadence Virtuoso Tutorial: CMOS Inverter Transient & Propagation Delay</h2>
+                </div>
+                <a href="https://youtu.be/lYK6b92T09k" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-600 hover:underline">
+                  Open on YouTube &nearr;
+                </a>
+              </div>
+              <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+                <iframe class="w-full h-full" src="https://www.youtube.com/embed/lYK6b92T09k" title="Cadence Virtuoso Tutorial: CMOS Inverter Transient & Propagation Delay" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            </section>
+          
+
+          <!-- Theory & Technical Diagrams -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-sky-600"></span>
+              <span>Theoretical Background &amp; Circuit Architecture</span>
+            </h2>
+            <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              
+          <p class="mb-3">In dynamic switching, a CMOS inverter charges and discharges an effective load capacitance <strong>C<sub>L</sub></strong> through the equivalent ON-resistances of the PMOS and NMOS transistors. When V<sub>in</sub> transitions from Low to High, the NMOS turns ON and discharges C<sub>L</sub> to GND; when V<sub>in</sub> transitions from High to Low, the PMOS turns ON and charges C<sub>L</sub> toward V<sub>DD</sub>.</p>
+          <div class="bg-slate-100 border-l-4 border-purple-600 p-4 rounded-r-xl my-3 font-mono text-sm">
+            <div>t<sub>pHL</sub> = Time between 50% rising V<sub>in</sub> and 50% falling V<sub>out</sub></div>
+            <div>t<sub>pLH</sub> = Time between 50% falling V<sub>in</sub> and 50% rising V<sub>out</sub></div>
+            <div>Average Propagation Delay: t<sub>p</sub> = (t<sub>pHL</sub> + t<sub>pLH</sub>) / 2</div>
+          </div>
+          <p>Because the PMOS has lower carrier mobility than NMOS for equal sizing, <strong>t<sub>pLH</sub></strong> and <strong>t<sub>pHL</sub></strong> differ unless W<sub>p</sub> is sized larger than W<sub>n</sub>.</p>
+        
+            </div>
+            
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 my-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Figure 5.1: Transient Switching Waveforms &amp; Propagation Delay (tPHL, tPLH)</p>
+          <svg viewBox="0 0 660 220" class="w-full h-auto bg-white rounded-lg border border-slate-100">
+            <!-- Grid -->
+            <line x1="65" y1="30" x2="620" y2="30" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="65" y1="105" x2="620" y2="105" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="65" y1="180" x2="620" y2="180" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="12" y="34" font-size="10" font-family="monospace" fill="#475569">1.8V</text>
+            <text x="12" y="109" font-size="10" font-family="monospace" font-weight="bold" fill="#0284c7">0.9V (50%)</text>
+            <text x="12" y="184" font-size="10" font-family="monospace" fill="#475569">0.0V</text>
+
+            <!-- Vin Pulse (Blue) -->
+            <polyline points="65,180 140,180 160,30 340,30 360,180 580,180" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="230" y="22" font-size="11" font-weight="bold" fill="#2563eb">Vin (Pulse)</text>
+
+            <!-- Vout Response (Emerald) -->
+            <path d="M 65 30 L 150 30 Q 175 35 195 105 Q 215 175 245 180 L 350 180 Q 370 175 385 105 Q 400 35 425 30 L 580 30" fill="none" stroke="#059669" stroke-width="2.5"/>
+            <text x="480" y="22" font-size="11" font-weight="bold" fill="#059669">Vout (Cload = 300fF)</text>
+
+            <!-- tPHL markers -->
+            <line x1="150" y1="90" x2="150" y2="135" stroke="#dc2626" stroke-width="1.5"/>
+            <line x1="195" y1="90" x2="195" y2="135" stroke="#dc2626" stroke-width="1.5"/>
+            <line x1="150" y1="128" x2="195" y2="128" stroke="#dc2626" stroke-width="2"/>
+            <text x="172" y="148" text-anchor="middle" font-size="10" font-weight="bold" fill="#dc2626">tPHL (~662ps)</text>
+
+            <!-- tPLH markers -->
+            <line x1="350" y1="90" x2="350" y2="135" stroke="#7c3aed" stroke-width="1.5"/>
+            <line x1="385" y1="90" x2="385" y2="135" stroke="#7c3aed" stroke-width="1.5"/>
+            <line x1="350" y1="128" x2="385" y2="128" stroke="#7c3aed" stroke-width="2"/>
+            <text x="368" y="148" text-anchor="middle" font-size="10" font-weight="bold" fill="#7c3aed">tPLH (~258ps)</text>
+          </svg>
+        </div>
+      
+          </section>
+
+          <!-- Verilog / TCL / Bash Code Blocks -->
+          
+
+          <!-- Step-by-Step Procedure -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <span>Step-by-Step Laboratory Procedure</span>
+            </h2>
+            <ol class="space-y-3">
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    1
+                  </span>
+                  <span>Design the CMOS inverter circuit in Cadence Virtuoso using the <strong>gpdk180</strong> technology library.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    2
+                  </span>
+                  <span>Attach a <code>vpulse</code> source (from <strong>analogLib</strong>) at the input terminal V<sub>in</sub>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    3
+                  </span>
+                  <span>Attach a load capacitor (<code>cap</code> from <strong>analogLib</strong>) at the output node V<sub>out</sub> and set its value to <code>300fF</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    4
+                  </span>
+                  <span>Edit the <code>vpulse</code> properties: <strong>Voltage 1</strong> = <code>0V</code>, <strong>Voltage 2</strong> = <code>1.8V</code>, <strong>Delay time</strong> = <code>1n</code>, <strong>Rise time</strong> = <code>0.1n</code>, <strong>Fall time</strong> = <code>0.1n</code>, <strong>Pulse width</strong> = <code>4n</code>, and <strong>Period</strong> = <code>10n</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    5
+                  </span>
+                  <span>Set supply voltage <strong>VDD = 1.8V</strong>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    6
+                  </span>
+                  <span>Open <strong>ADE L</strong>, choose <strong>tran</strong> (Transient Analysis) with a <strong>Stop Time</strong> of <code>50ns</code>.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    7
+                  </span>
+                  <span>Select V<sub>in</sub> and V<sub>out</sub> nets for plotting and run the simulation.</span>
+                </li>
+              
+                <li class="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-mono text-xs font-bold flex items-center justify-center mt-0.5">
+                    8
+                  </span>
+                  <span>Use waveform markers (at 50% V<sub>DD</sub> = <code>0.9V</code>) or the Calculator <code>delay</code> function to measure <strong>t<sub>pHL</sub></strong> and <strong>t<sub>pLH</sub></strong>. Repeat for different capacitive loads.</span>
+                </li>
+              
+            </ol>
+          </section>
+
+          <!-- Static Pin Mapping / Observation Tables -->
+          
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-amber-500"></span>
+                <span>Pin Mapping &amp; Observation Tables</span>
+              </h2>
+              
+                <div>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-2">Table 5.1: Propagation Delay Observation Table vs. Load Capacitance</p>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                      <thead class="bg-slate-100 text-slate-800 font-semibold">
+                        <tr>
+                          <th class="px-4 py-3 text-left">Observation No.</th><th class="px-4 py-3 text-left">Cload Value</th><th class="px-4 py-3 text-left">tPHL (ps)</th><th class="px-4 py-3 text-left">tPLH (ps)</th><th class="px-4 py-3 text-left">Average Delay tp = (tPHL + tPLH)/2</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">1 (Reference)</td><td class="px-4 py-2.5 font-mono text-slate-700">300 fF</td><td class="px-4 py-2.5 font-mono text-slate-700">662 ps</td><td class="px-4 py-2.5 font-mono text-slate-700">258 ps</td><td class="px-4 py-2.5 font-mono text-slate-700">460 ps</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">2 (Student Entry)</td><td class="px-4 py-2.5 font-mono text-slate-700">500 fF</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td>
+                          </tr>
+                        
+                          <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-2.5 font-mono text-slate-700">3 (Student Entry)</td><td class="px-4 py-2.5 font-mono text-slate-700">1 pF</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td><td class="px-4 py-2.5 font-mono text-slate-700">—</td>
+                          </tr>
+                        
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              
+            </section>
+          
+
+          <!-- Interactive Noise Margin Calculator Table (Expt-04) -->
+          
+
+          <!-- Homework & Viva-Voce Questions -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+              <h3 class="text-base font-bold text-sky-950 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Assignment / Homework Task</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-900 leading-relaxed">Sweep Cload for at least three values (e.g., 300fF, 500fF, 1pF), record tPHL and tPLH in your observation table, and explain the linear relationship between delay and load capacitance.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Useful Questions / Viva-Voce</span>
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                <li>How do rise time (tr) and fall time (tf) differ from propagation delays (tPHL and tPLH)?</li><li>Why does increasing the output load capacitor Cload directly increase propagation delay?</li><li>How can you equalize tPHL and tPLH in a CMOS inverter?</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Bottom Sequential Page Navigation -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+            
+              <a href="expt4.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
+                <span>&larr; Previous: Expt-04 (CMOS Inverter DC Analysis)</span>
+              </a>
+            
+
+            
+              <a href="expt6.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>Next: Expt-06 (CMOS NAND & NOR Gates) &rarr;</span>
+              </a>
+            
+          </div>
+        </article>
+      
+  </main>
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    <p>&copy; 2026 Dr. Subir Maity. All rights reserved.</p>
+     </footer>
+</body>
+</html>
