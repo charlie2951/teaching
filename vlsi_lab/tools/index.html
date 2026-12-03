@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPGA Studio — Virtual Verilog & Hardware Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pcb: {
+              mask: '#0c231c',
+              trace: '#13372c',
+              gold: '#e6b84c',
+              silk: '#e2e8f0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Synchronized Code Editor Overlay */
+    .editor-wrapper {
+      position: relative;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 21px;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+    .editor-backdrop, .editor-textarea {
+      margin: 0;
+      padding: 12px 16px;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      box-sizing: border-box;
+    }
+    .editor-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: #e2e8f0;
+      z-index: 1;
+    }
+    .editor-textarea {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      color: transparent;
+      caret-color: #38bdf8;
+      resize: none;
+      outline: none;
+    }
+    .editor-textarea::selection {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* PCB Visual Pattern */
+    .pcb-board {
+      background-color: #0b221a;
+      background-image: 
+        radial-gradient(rgba(230, 184, 76, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(20, 62, 48, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 62, 48, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+      box-shadow: 
+        inset 0 0 40px rgba(0, 0, 0, 0.65),
+        0 20px 35px -10px rgba(0, 0, 0, 0.7),
+        0 0 0 2px #1c4d3c,
+        0 0 0 4px #091813;
+    }
+
+    /* Hardware Glows */
+    .led-glow-emerald {
+      box-shadow: 0 0 10px #10b981, 0 0 22px rgba(16, 185, 129, 0.75);
+    }
+    .led-glow-red {
+      box-shadow: 0 0 10px #ef4444, 0 0 22px rgba(239, 68, 68, 0.8);
+    }
+    .led-glow-amber {
+      box-shadow: 0 0 10px #f59e0b, 0 0 22px rgba(245, 158, 11, 0.75);
+    }
+    .seg-on {
+      fill: #ff2e4c;
+      filter: drop-shadow(0 0 4px rgba(255, 46, 76, 0.9));
+    }
+    .seg-off {
+      fill: #27151a;
+    }
+
+    /* Toggle Switch Mechanism */
+    .fpga-switch-track {
+      background: linear-gradient(180deg, #090d16 0%, #1e293b 100%);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .fpga-switch-bat {
+      background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #475569 100%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- Top Navigation & Synthesis Toolbar -->
+  <header class="h-14 bg-slate-900 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-20">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+        <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">FPGA Studio</h1>
+          <span class="hidden md:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-cyan-400 border border-slate-700">Artix-7 XC7A35T Sim</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Verilog HDL Synthesis & Virtual Hardware Lab</p>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Developed by: Dr. Subir Maity.</p>
+      <p class="text-[11px] text-slate-400 hidden sm:block">School of Electronics Engineering, KIIT Deemed to be University.</p>
+      
+      </div>
+    </div>
+
+    <!-- Preset Selector & Docs -->
+    <div class="flex items-center gap-2">
+      <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg px-2 py-1">
+        <span class="text-[11px] text-slate-400 mr-2 hidden lg:inline">Design Preset:</span>
+        <select id="presetSelect" class="bg-transparent text-xs sm:text-sm text-slate-200 font-medium focus:outline-none cursor-pointer pr-1">
+          <option value="gates" class="bg-slate-900">1. Logic Gates &amp; Switches</option>
+          <option value="counter" class="bg-slate-900">2. 4-Bit Binary Counter (Sync Reset/En)</option>
+          <option value="sevenseg" class="bg-slate-900">3. 7-Segment Hex Decoder</option>
+          <option value="knight" class="bg-slate-900">4. Knight Rider LED Chaser</option>
+          <option value="adder" class="bg-slate-900">5. 4-Bit Full Adder + Carry</option>
+        </select>
+      </div>
+
+      <button id="helpBtn" title="Supported Verilog Syntax Guide" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Status Badge & Synthesize Action -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div id="statusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-950/70 text-emerald-400 border border-emerald-800/70">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="statusText">PROGRAMMED</span>
+      </div>
+
+      <button id="synthesizeBtn" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-950/60 transition active:scale-95 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Synthesize &amp; Flash</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split-Pane Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT PANE: Verilog Editor & Pin Planner -->
+    <section class="w-full lg:w-[46%] xl:w-[44%] h-[48%] lg:h-full flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/60">
+      <!-- Editor Tabs -->
+      <div class="h-10 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button id="tabVerilog" class="px-3 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-cyan-400 border border-slate-700/80 flex items-center gap-1.5 transition shrink-0">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            top_module.v
+          </button>
+          <button id="tabConstraints" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex items-center gap-1.5 transition shrink-0">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Pin Assignments (.xdc)
+            <span id="pinWarningBadge" class="hidden px-1.5 py-0.2 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">!</span>
+          </button>
+          <button id="tabHelp" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex items-center gap-1.5 transition shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Help
+          </button>
+        </div>
+
+        <div id="moduleInfoChip" class="text-[11px] font-mono text-slate-400 hidden sm:block shrink-0 ml-2">
+          module: <span class="text-slate-200">top</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: VERILOG CODE EDITOR -->
+      <div id="panelVerilog" class="flex-1 flex overflow-hidden relative bg-[#0b1120]">
+        <!-- Line Numbers Gutter -->
+        <div id="lineNumbers" class="w-11 py-3 pr-2 text-right font-mono text-[13px] leading-[21px] text-slate-600 bg-slate-950/60 border-r border-slate-800/80 select-none overflow-hidden shrink-0">
+          1
+        </div>
+        <!-- Code Area -->
+        <div class="editor-wrapper flex-1 h-full overflow-hidden">
+          <pre id="codeHighlight" class="editor-backdrop" aria-hidden="true"></pre>
+          <textarea id="codeEditor" class="editor-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 2: PIN CONSTRAINTS EDITOR -->
+      <div id="panelConstraints" class="hidden flex-1 flex-col overflow-hidden bg-slate-950">
+        <!-- Constraints Sub-toolbar -->
+        <div class="px-3 py-2 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button id="btnViewTable" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-emerald-400 font-medium border border-slate-700">I/O Planner Table</button>
+            <button id="btnViewXdc" class="px-2.5 py-1 text-xs rounded text-slate-400 hover:text-slate-200">Raw XDC File</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnAutoMap" class="px-2.5 py-1 text-xs rounded bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800/70 transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+              Auto-Assign Pins
+            </button>
+          </div>
+        </div>
+
+        <!-- Validation Banner -->
+        <div id="pinValidationBox" class="px-3 py-1.5 text-xs border-b border-slate-800 bg-slate-900/50 text-slate-400 flex items-center justify-between">
+          <span id="pinValidationMsg">All top-level ports mapped cleanly.</span>
+        </div>
+
+        <!-- Table View -->
+        <div id="pinTableContainer" class="flex-1 overflow-auto p-3">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">HDL Port</th>
+                <th class="py-2 px-2">Dir</th>
+                <th class="py-2 px-2">Package Pin</th>
+                <th class="py-2 px-2">Board Peripheral</th>
+              </tr>
+            </thead>
+            <tbody id="pinTableBody" class="divide-y divide-slate-800/60">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Raw XDC View -->
+        <div id="pinXdcContainer" class="hidden flex-1 overflow-auto p-3 bg-[#090e1a]">
+          <pre id="rawXdcOutput" class="font-mono text-xs text-emerald-300/90 leading-relaxed whitespace-pre-wrap"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 3: HELP & DOCUMENTATION -->
+      <div id="panelHelp" class="hidden flex-1 flex-col overflow-y-auto p-4 bg-slate-950 space-y-4 text-xs leading-relaxed text-slate-300 select-text">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Getting Started with FPGA Studio
+          </h2>
+          <p class="text-slate-400">
+            FPGA Studio simulates an <strong class="text-slate-200">Artix-7 (XC7A35T)</strong> trainer board directly in your browser. Follow the standard FPGA design flow in 4 steps:
+          </p>
+          <ol class="list-decimal list-inside mt-2 space-y-1.5 text-slate-300">
+            <li><strong class="text-cyan-400">Write or Select Verilog HDL:</strong> Edit your RTL code in <code class="text-slate-200 bg-slate-800 px-1 rounded">top_module.v</code> or pick a built-in example from the <em>Design Preset</em> dropdown.</li>
+            <li><strong class="text-emerald-400">Click Synthesize &amp; Flash:</strong> Click the green <strong>Synthesize &amp; Flash</strong> button in the top bar to elaborate your Verilog and to detect input and output pins. (<code class="text-emerald-400">DONE=1</code>).</li>
+            <li><strong class="text-amber-400">Assign Physical Pins:</strong> Open the <code class="text-slate-200 bg-slate-800 px-1 rounded">Pin Assignments (.xdc)</code> tab to map your custom port names to board switches, buttons, LEDs, RGBs, or 7-segment pins (or click <em>Auto-Assign Pins</em>).</li>
+            <li><strong class="text-emerald-400">Click Synthesize &amp; Flash (Again):</strong> Click the green <strong>Synthesize &amp; Flash</strong> button in the top bar to implement the logic and to enable I/O ports ready for operations. (<code class="text-emerald-400">DONE=1</code>).</li>
+            <li><strong class="text-purple-400">Test &amp; Probe Hardware:</strong> Flip slide switches (<code class="text-slate-200">SW0–SW7</code>), press buttons (<code class="text-slate-200">BTN0–BTN3</code>), step or adjust <code class="text-slate-200">SYS_CLK</code>, and inspect signals in the bottom <strong>Logic Analyzer</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Supported Verilog-2001 Syntax</h3>
+          <ul class="list-disc list-inside space-y-1 text-slate-400">
+            <li><strong class="text-slate-200">Ports &amp; Buses:</strong> User-defined names, vectors <code class="text-slate-200">[7:0]</code>, <code class="text-slate-200">input</code>, <code class="text-slate-200">output</code>, <code class="text-slate-200">wire</code>, <code class="text-slate-200">reg</code>, and <code class="text-slate-200">parameter</code>.</li>
+            <li><strong class="text-slate-200">Continuous Logic:</strong> <code class="text-slate-200">assign y = (a &amp; b) ^ ~c;</code> with bit-slicing <code class="text-slate-200">sw[3:0]</code> and concatenations <code class="text-slate-200">{a, b}</code>.</li>
+            <li><strong class="text-slate-200">Sequential Blocks:</strong> <code class="text-slate-200">always @(posedge clk)</code> using non-blocking assignments (<code class="text-slate-200">&lt;=</code>).</li>
+            <li><strong class="text-slate-200">Combinational Blocks:</strong> <code class="text-slate-200">always @(*)</code> using blocking assignments (<code class="text-slate-200">=</code>), <code class="text-slate-200">if / else if / else</code>, and <code class="text-slate-200">case / default / endcase</code>.</li>
+            <li><strong class="text-slate-200">Literals &amp; Operators:</strong> Sized bases (<code class="text-slate-200">8'hFF</code>, <code class="text-slate-200">4'b1010</code>, <code class="text-slate-200">4'd9</code>), arithmetic (<code class="text-slate-200">+ - *</code>), bitwise/logical (<code class="text-slate-200">&amp; | ^ ~ ! &amp;&amp; ||</code>), shifts (<code class="text-slate-200">&lt;&lt; &gt;&gt;</code>), and ternary (<code class="text-slate-200">? :</code>).</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Board I/O Pin Reference</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
+            <div class="bg-slate-950 p-2 rounded border border-slate-800">
+              <div class="text-cyan-400 font-semibold mb-0.5">Inputs</div>
+              <div>• <span class="text-slate-200">PIN_CLK_100MHz</span> (E3): Clock</div>
+              <div>• <span class="text-slate-200">PIN_SW0..7</span>: Slide Switches</div>
+              <div>• <span class="text-slate-200">PIN_BTN0..3</span>: Push Buttons</div>
+            </div>
+            <div class="bg-slate-950 p-2 rounded border border-slate-800">
+              <div class="text-emerald-400 font-semibold mb-0.5">Outputs</div>
+              <div>• <span class="text-slate-200">PIN_LED0..7</span>: Green LEDs</div>
+              <div>• <span class="text-slate-200">PIN_RGB0/1_R,G,B</span>: RGB LEDs</div>
+              <div>• <span class="text-slate-200">PIN_SEG_A..DP, PIN_AN0..3</span>: 7-Seg</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synthesis & Console Output Drawer -->
+      <div class="h-32 sm:h-36 bg-slate-950 border-t border-slate-800 flex flex-col shrink-0">
+        <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800/80 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Synthesis &amp; Implementation Log
+          </span>
+          <div id="resourceMetrics" class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+            <span>LUTs: <strong id="metricLut" class="text-cyan-400">0</strong>/20800</span>
+            <span>FFs: <strong id="metricFf" class="text-emerald-400">0</strong>/41600</span>
+            <span>I/O: <strong id="metricIo" class="text-amber-400">0</strong>/106</span>
+          </div>
+        </div>
+        <div id="consoleLog" class="flex-1 p-2.5 overflow-y-auto font-mono text-xs space-y-1 select-text">
+          <!-- Logs injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Virtual FPGA Hardware & Logic Analyzer -->
+    <section class="w-full lg:w-[54%] xl:w-[56%] h-[52%] lg:h-full flex flex-col bg-slate-950 overflow-hidden">
+
+      <!-- Clock & Simulation Control Bar -->
+      <div class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono uppercase text-slate-400 font-semibold">SYS_CLK:</span>
+          <button id="btnClockToggle" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+            <svg id="iconClockPlay" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="iconClockPause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="lblClockToggle">Running</span>
+          </button>
+
+          <button id="btnClockStep" title="Trigger Single Rising Edge (Posedge)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono flex items-center gap-1 transition active:scale-95 cursor-pointer">
+            <span>Step ↥</span>
+          </button>
+        </div>
+
+        <!-- Frequency Slider -->
+        <div class="flex items-center gap-2">
+          <label for="freqSlider" class="text-[11px] font-mono text-slate-400">Rate:</label>
+          <input id="freqSlider" type="range" min="1" max="40" value="6" class="w-20 sm:w-28 accent-cyan-400 cursor-pointer">
+          <span id="freqLabel" class="text-xs font-mono text-cyan-400 w-12 text-right">6 Hz</span>
+        </div>
+
+        <!-- Common Anode / Cathode Toggle -->
+        <div class="flex items-center gap-1.5 text-[11px] font-mono">
+          <span class="text-slate-400 hidden sm:inline">7-Seg:</span>
+          <button id="btnSegPolarity" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition cursor-pointer">
+            Active-High (CC)
+          </button>
+        </div>
+      </div>
+
+      <!-- VIRTUAL FPGA DEVELOPMENT BOARD AREA -->
+      <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 flex flex-col items-center justify-start bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+        
+        <!-- Realistic PCB Container -->
+        <div class="pcb-board w-full max-w-3xl my-auto rounded-2xl p-3.5 sm:p-5 relative border border-emerald-800/60 shrink-0">
+          
+          <!-- Corner Mounting Holes -->
+          <div class="w-3 h-3 rounded-full bg-slate-950 border-2 border-pcb-gold absolute top-2.5 left-2.5 shadow-inner"></div>
+          <div class="w-3 h-3 rounded-full bg-slate-950 border-2 border-pcb-gold absolute top-2.5 right-2.5 shadow-inner"></div>
+          <div class="w-3 h-3 rounded-full bg-slate-950 border-2 border-pcb-gold absolute bottom-2.5 left-2.5 shadow-inner"></div>
+          <div class="w-3 h-3 rounded-full bg-slate-950 border-2 border-pcb-gold absolute bottom-2.5 right-2.5 shadow-inner"></div>
+
+          <!-- Top Silkscreen Header & Status LEDs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-emerald-800/50 px-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm sm:text-base tracking-widest text-white">NEXYS-SIM A7</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-pcb-gold border border-pcb-gold/40">REV D.2</span>
+              </div>
+              <p class="text-[10px] font-mono text-emerald-300/70 tracking-wider">XILINX ARTIX-7 FPGA TRAINER BOARD</p>
+            </div>
+
+            <!-- Power, Clock & DONE Indicator LEDs -->
+            <div class="flex items-center gap-3.5 bg-black/35 px-3 py-1 rounded-lg border border-emerald-900/70">
+              <div class="flex flex-col items-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-red-500 led-glow-red"></div>
+                <span class="text-[9px] font-mono text-slate-300 mt-0.5">PWR</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div id="boardClkLed" class="w-2.5 h-2.5 rounded-full bg-amber-950 transition-colors duration-75"></div>
+                <span class="text-[9px] font-mono text-slate-300 mt-0.5">CLK</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div id="boardDoneLed" class="w-2.5 h-2.5 rounded-full bg-emerald-400 led-glow-emerald"></div>
+                <span class="text-[9px] font-mono text-emerald-300 mt-0.5">DONE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Row: Compact 7-Segment Display + FPGA Chip Package + Dual RGB LED Panel & Push Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center mb-4 px-1">
+            
+            <!-- Compact 4-Digit 7-Segment Display Module -->
+            <div class="sm:col-span-4 bg-slate-950/90 p-2.5 rounded-xl border border-slate-700/80 shadow-inner flex flex-col items-center">
+              <div class="w-full flex justify-between items-center mb-1 px-0.5">
+                <span class="text-[9px] font-mono font-semibold text-slate-400">DISP0 (7-SEG)</span>
+                <span class="text-[8px] font-mono text-pcb-gold">SEG[6:0]</span>
+              </div>
+              <div id="sevenSegContainer" class="grid grid-cols-4 gap-1.5 bg-black px-2 py-1.5 rounded-lg border border-slate-800 w-full justify-items-center">
+                <!-- 4 Compact SVGs injected by JS -->
+              </div>
+            </div>
+
+            <!-- Center FPGA QFP/BGA Silicon Chip Visual -->
+            <div class="sm:col-span-4 flex flex-col items-center justify-center py-0.5">
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 bg-slate-900 rounded-lg border-2 border-slate-600 shadow-2xl flex flex-col items-center justify-center p-1.5">
+                <!-- Decorative Gold Pins around Chip -->
+                <div class="absolute -top-1.5 inset-x-3 h-1.5 flex justify-between">
+                  <span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span>
+                </div>
+                <div class="absolute -bottom-1.5 inset-x-3 h-1.5 flex justify-between">
+                  <span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span><span class="w-1 bg-pcb-gold"></span>
+                </div>
+                <div class="absolute -left-1.5 inset-y-3 w-1.5 flex flex-col justify-between">
+                  <span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span>
+                </div>
+                <div class="absolute -right-1.5 inset-y-3 w-1.5 flex flex-col justify-between">
+                  <span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span><span class="h-1 bg-pcb-gold"></span>
+                </div>
+
+                <!-- Pin 1 Dot -->
+                <div class="w-1.5 h-1.5 rounded-full bg-slate-500 absolute top-1.5 left-1.5"></div>
+                <span class="font-mono font-bold text-[11px] text-slate-200 tracking-wider">XILINX</span>
+                <span class="font-mono text-[9px] text-cyan-400">ARTIX-7</span>
+                <span class="font-mono text-[8px] text-slate-400 mt-0.5">XC7A35T</span>
+                <div class="mt-1 px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/50 text-[8px] font-mono text-emerald-400">
+                  CORE ACTIVE
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual RGB LED Panel & Tactile Push Buttons -->
+            <div class="sm:col-span-4 flex flex-col gap-2">
+              <!-- Prominent Dual RGB LED Panel (RGB0 & RGB1) -->
+              <div class="bg-slate-950/85 rounded-xl p-2 border border-emerald-700/60 shadow-inner">
+                <div class="flex items-center justify-between mb-1.5 px-0.5">
+                  <span class="text-[9px] font-mono font-bold text-slate-300 tracking-wide">RGB LED PANEL</span>
+                  <span class="text-[8px] font-mono text-pcb-gold">LD16 / LD17</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <!-- RGB0 -->
+                  <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-700/80 flex items-center gap-2">
+                    <div id="boardRgb0Led" class="w-6 h-6 rounded-full border-2 border-slate-500 bg-slate-950 shrink-0 transition-all duration-100"></div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-mono font-bold text-white leading-tight">RGB0</div>
+                      <div id="rgb0HexLabel" class="text-[8px] font-mono text-slate-400 truncate">000 (OFF)</div>
+                    </div>
+                  </div>
+                  <!-- RGB1 -->
+                  <div class="bg-slate-900/90 rounded-lg p-1.5 border border-slate-700/80 flex items-center gap-2">
+                    <div id="boardRgb1Led" class="w-6 h-6 rounded-full border-2 border-slate-500 bg-slate-950 shrink-0 transition-all duration-100"></div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-mono font-bold text-white leading-tight">RGB1</div>
+                      <div id="rgb1HexLabel" class="text-[8px] font-mono text-slate-400 truncate">000 (OFF)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Push Buttons -->
+              <div class="bg-black/35 rounded-xl p-2 border border-emerald-800/50">
+                <div class="text-[8px] font-mono text-slate-400 mb-1.5 text-center tracking-wider">PUSHBUTTONS [BTN3:BTN0]</div>
+                <div id="pushButtonsContainer" class="grid grid-cols-4 gap-1.5">
+                  <!-- BTN0..BTN3 injected by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: 8 Discrete LEDs + 8 Slide Switches -->
+          <div class="bg-black/35 rounded-xl p-2.5 sm:p-3.5 border border-emerald-800/60 space-y-3">
+            <!-- 8 Output LEDs Bank -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 px-1">
+                <span class="text-[10px] font-mono text-slate-300 font-semibold">OUTPUT LEDS [LD7:LD0]</span>
+                <span id="ledHexReadout" class="text-[11px] font-mono text-emerald-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">8'h00</span>
+              </div>
+              <div id="ledsContainer" class="grid grid-cols-8 gap-1.5 sm:gap-2">
+                <!-- LED7..LED0 injected by JS -->
+              </div>
+            </div>
+
+            <!-- 8 Slide Switches Bank -->
+            <div class="pt-2 border-t border-emerald-900/50">
+              <div class="flex items-center justify-between mb-1.5 px-1">
+                <span class="text-[10px] font-mono text-slate-300 font-semibold">SLIDE SWITCHES [SW7:SW0]</span>
+                <div class="flex items-center gap-2">
+                  <button id="btnResetSwitches" class="text-[10px] font-mono text-slate-400 hover:text-white underline cursor-pointer">Zero All</button>
+                  <span id="swHexReadout" class="text-[11px] font-mono text-cyan-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">8'h00</span>
+                </div>
+              </div>
+              <div id="switchesContainer" class="grid grid-cols-8 gap-1.5 sm:gap-2">
+                <!-- SW7..SW0 injected by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOTTOM COLLAPSIBLE LOGIC ANALYZER / WAVEFORM VIEWER -->
+      <div id="waveformDrawer" class="h-44 sm:h-48 bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 transition-all duration-200">
+        <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button id="btnToggleWaveform" class="flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer">
+              <svg id="iconWaveChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>Logic Analyzer (Live Timing Waveforms)</span>
+            </button>
+            <span class="hidden sm:inline-block text-[10px] font-mono text-slate-500">100-Sample Circular Buffer</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnWaveZoomOut" title="Zoom Out" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">-</button>
+            <button id="btnWaveZoomIn" title="Zoom In" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+</button>
+            <button id="btnWaveClear" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Clear</button>
+          </div>
+        </div>
+
+        <div id="waveformBody" class="flex-1 flex overflow-hidden bg-[#070b14]">
+          <!-- Signal Labels Sidebar -->
+          <div id="waveLabels" class="w-28 sm:w-36 border-r border-slate-800 bg-slate-900/70 flex flex-col justify-around py-1 px-2 font-mono text-[11px] shrink-0 overflow-hidden">
+            <!-- Labels rendered dynamically -->
+          </div>
+          <!-- Waveform Canvas -->
+          <div id="waveCanvasWrapper" class="flex-1 relative overflow-hidden">
+            <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Verilog Reference Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-bold text-base text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          Supported Verilog-2001 HDL Subset &amp; Board Pinout
+        </h2>
+        <button id="closeHelpBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-300">
+        <div>
+          <h3 class="font-semibold text-cyan-400 mb-1">1. Module &amp; Port Declarations</h3>
+          <p class="text-slate-400 mb-1.5">Supports ANSI-C style and classic Verilog port lists, vector widths, and parameters:</p>
+          <pre class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 font-mono text-xs text-emerald-300">module top #(parameter WIDTH = 8) (
+    input  wire clk,
+    input  wire [7:0] sw,
+    output reg  [7:0] led
+);</pre>
+        </div>
+        <div>
+          <h3 class="font-semibold text-cyan-400 mb-1">2. Combinational &amp; Sequential Blocks</h3>
+          <ul class="list-disc list-inside text-slate-400 space-y-1">
+            <li>Continuous assignments: <code class="text-slate-200">assign out = (a &amp; b) ^ ~c;</code></li>
+            <li>Sequential logic: <code class="text-slate-200">always @(posedge clk or posedge rst)</code> with non-blocking <code class="text-slate-200">&lt;=</code></li>
+            <li>Combinational logic: <code class="text-slate-200">always @(*)</code> with blocking <code class="text-slate-200">=</code>, <code class="text-slate-200">if / else if / else</code>, and <code class="text-slate-200">case / default / endcase</code></li>
+            <li>Operators: <code class="text-slate-200">+ - * &amp; | ^ ~ ! &amp;&amp; || == != &lt; &gt; &lt;= &gt;= &lt;&lt; &gt;&gt; ? : {a, b}</code></li>
+            <li>Literals &amp; Slicing: <code class="text-slate-200">8'hFF, 4'b1010, 8'd25, sw[3:0], led[0]</code></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-cyan-400 mb-1">3. Physical Board Pins</h3>
+          <p class="text-slate-400">Map your top-level ports in the <strong>Pin Assignments (.xdc)</strong> tab to <code class="text-amber-300">PIN_CLK_100MHz</code>, <code class="text-amber-300">PIN_SW0..7</code>, <code class="text-amber-300">PIN_BTN0..3</code>, <code class="text-amber-300">PIN_LED0..7</code>, <code class="text-amber-300">PIN_SEG_A..DP</code>, or <code class="text-amber-300">PIN_RGB0_R/G/B</code> &amp; <code class="text-amber-300">PIN_RGB1_R/G/B</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PHYSICAL BOARD PIN DEFINITIONS (Artix-7 Style Board Architecture)
+    // =========================================================================
+    const BOARD_PINS = [
+      { id: 'PIN_CLK_100MHz', pkg: 'E3', dir: 'IN',  group: 'Clock',    label: '100 MHz System Oscillator' },
+      // 8 Slide Switches
+      ...Array.from({ length: 8 }, (_, i) => ({
+        id: `PIN_SW${i}`, pkg: ['J15','L16','M13','R15','R17','T18','U18','R13'][i], dir: 'IN', group: 'Switches', label: `Slide Switch SW${i}`
+      })),
+      // 4 Push Buttons
+      ...Array.from({ length: 4 }, (_, i) => ({
+        id: `PIN_BTN${i}`, pkg: ['N17','M18','P17','M17'][i], dir: 'IN', group: 'Buttons', label: `Push Button BTN${i}`
+      })),
+      // 8 Discrete LEDs
+      ...Array.from({ length: 8 }, (_, i) => ({
+        id: `PIN_LED${i}`, pkg: ['H17','K15','J13','N14','R18','V17','U17','U16'][i], dir: 'OUT', group: 'LEDs', label: `User LED LD${i}`
+      })),
+      // Dual RGB LEDs (RGB0 & RGB1)
+      { id: 'PIN_RGB0_R', pkg: 'N15', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED0 Red (LD16_R)' },
+      { id: 'PIN_RGB0_G', pkg: 'M16', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED0 Green (LD16_G)' },
+      { id: 'PIN_RGB0_B', pkg: 'R12', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED0 Blue (LD16_B)' },
+      { id: 'PIN_RGB1_R', pkg: 'N16', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED1 Red (LD17_R)' },
+      { id: 'PIN_RGB1_G', pkg: 'R11', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED1 Green (LD17_G)' },
+      { id: 'PIN_RGB1_B', pkg: 'G14', dir: 'OUT', group: 'RGB LEDs', label: 'RGB LED1 Blue (LD17_B)' },
+      // 7-Segment Cathodes (Digit 0 primary + Digit 1-3 bus/direct)
+      ...['A','B','C','D','E','F','G','DP'].map((seg, idx) => ({
+        id: `PIN_SEG_${seg}`, pkg: ['T10','R10','K16','K13','P15','T11','L18','H15'][idx], dir: 'OUT', group: '7-Segment', label: `7-Seg Segment ${seg}`
+      })),
+      // 7-Segment Digit Anodes / Enables (AN0..AN3)
+      ...Array.from({ length: 4 }, (_, i) => ({
+        id: `PIN_AN${i}`, pkg: ['J17','J18','T9','J14'][i], dir: 'OUT', group: '7-Segment', label: `7-Seg Digit ${i} Enable`
+      }))
+    ];
+
+    // =========================================================================
+    // 2. PRESET VERILOG EXAMPLES & DEFAULT PIN CONSTRAINTS
+    // =========================================================================
+    const PRESETS = {
+      gates: {
+        name: 'Logic Gates & Switches',
+        code: `// Combinational Logic Gates & Dual RGB LED Mixer
+// Toggle SW0-SW7 on the FPGA board to test gates & RGB LEDs!
+module top (
+    input  wire [7:0] sw,
+    output wire [7:0] led,
+    output wire [2:0] rgb0,
+    output wire [2:0] rgb1
+);
+    // Basic Logic Gates on SW0 & SW1
+    assign led[0] = sw[0] & sw[1];   // AND Gate
+    assign led[1] = sw[0] | sw[1];   // OR Gate
+    assign led[2] = sw[0] ^ sw[1];   // XOR Gate
+    assign led[3] = ~(sw[0] & sw[1]);// NAND Gate
+
+    // Upper nibble mirror & inversion
+    assign led[4] = sw[4];
+    assign led[5] = ~sw[5];
+    assign led[6] = sw[6] ^ sw[7];
+    assign led[7] = (sw[3:0] == 4'b1010) ? 1'b1 : 1'b0;
+
+    // RGB0 controlled by SW[7:5] (R, G, B)
+    assign rgb0 = sw[7:5];
+    // RGB1 shows complementary/inverted color of SW[2:0]
+    assign rgb1 = {sw[2], sw[1], sw[0]};
+endmodule`,
+        pins: {
+          'sw[0]': 'PIN_SW0', 'sw[1]': 'PIN_SW1', 'sw[2]': 'PIN_SW2', 'sw[3]': 'PIN_SW3',
+          'sw[4]': 'PIN_SW4', 'sw[5]': 'PIN_SW5', 'sw[6]': 'PIN_SW6', 'sw[7]': 'PIN_SW7',
+          'led[0]': 'PIN_LED0', 'led[1]': 'PIN_LED1', 'led[2]': 'PIN_LED2', 'led[3]': 'PIN_LED3',
+          'led[4]': 'PIN_LED4', 'led[5]': 'PIN_LED5', 'led[6]': 'PIN_LED6', 'led[7]': 'PIN_LED7',
+          'rgb0[2]': 'PIN_RGB0_R', 'rgb0[1]': 'PIN_RGB0_G', 'rgb0[0]': 'PIN_RGB0_B',
+          'rgb1[2]': 'PIN_RGB1_R', 'rgb1[1]': 'PIN_RGB1_G', 'rgb1[0]': 'PIN_RGB1_B'
+        }
+      },
+      counter: {
+        name: '4-Bit Binary Counter with Reset & Enable',
+        code: `// Synchronous 4-Bit Binary Up/Down Counter
+// BTN0: Synchronous Reset | SW0: Count Enable | SW1: Direction (0=Up, 1=Down)
+module top (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [1:0] sw,
+    output reg  [7:0] led,
+    output wire       rgb_g
+);
+    reg [3:0] count;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            count <= 4'b0000;
+        end else if (sw[0]) begin
+            if (sw[1] == 1'b0)
+                count <= count + 4'd1;
+            else
+                count <= count - 4'd1;
+        end
+    end
+
+    always @(*) begin
+        led[3:0] = count;
+        led[7:4] = ~count; // Inverted upper nibble
+    end
+
+    // Green LED lights up when counter hits max (15)
+    assign rgb_g = (count == 4'hF);
+endmodule`,
+        pins: {
+          'clk': 'PIN_CLK_100MHz',
+          'rst': 'PIN_BTN0',
+          'sw[0]': 'PIN_SW0', 'sw[1]': 'PIN_SW1',
+          'led[0]': 'PIN_LED0', 'led[1]': 'PIN_LED1', 'led[2]': 'PIN_LED2', 'led[3]': 'PIN_LED3',
+          'led[4]': 'PIN_LED4', 'led[5]': 'PIN_LED5', 'led[6]': 'PIN_LED6', 'led[7]': 'PIN_LED7',
+          'rgb_g': 'PIN_RGB0_G'
+        }
+      },
+      sevenseg: {
+        name: '7-Segment Hex Decoder',
+        code: `// Hexadecimal to 7-Segment Display Decoder
+// Use SW[3:0] to select hex digit (0-F), SW[7:4] to enable digits AN[3:0]
+module top (
+    input  wire [7:0] sw,
+    output reg  [6:0] seg,
+    output wire       dp,
+    output wire [3:0] an,
+    output wire [3:0] led
+);
+    // Mirror lower switches on LEDs
+    assign led = sw[3:0];
+    assign dp  = sw[7];
+    // Enable Digit 0 by default, plus SW[6:4] for Digits 1-3
+    assign an  = {sw[6:4], 1'b1};
+
+    // Combinational 7-Segment Decoder (Active High: {g,f,e,d,c,b,a})
+    always @(*) begin
+        case (sw[3:0])
+            4'h0: seg = 7'b0111111; // 0
+            4'h1: seg = 7'b0000110; // 1
+            4'h2: seg = 7'b1011011; // 2
+            4'h3: seg = 7'b1001111; // 3
+            4'h4: seg = 7'b1100110; // 4
+            4'h5: seg = 7'b1101101; // 5
+            4'h6: seg = 7'b1111101; // 6
+            4'h7: seg = 7'b0000111; // 7
+            4'h8: seg = 7'b1111111; // 8
+            4'h9: seg = 7'b1101111; // 9
+            4'hA: seg = 7'b1110111; // A
+            4'hB: seg = 7'b1111100; // b
+            4'hC: seg = 7'b0111001; // C
+            4'hD: seg = 7'b1011110; // d
+            4'hE: seg = 7'b1111001; // E
+            4'hF: seg = 7'b1110001; // F
+            default: seg = 7'b0000000;
+        endcase
+    end
+endmodule`,
+        pins: {
+          'sw[0]': 'PIN_SW0', 'sw[1]': 'PIN_SW1', 'sw[2]': 'PIN_SW2', 'sw[3]': 'PIN_SW3',
+          'sw[4]': 'PIN_SW4', 'sw[5]': 'PIN_SW5', 'sw[6]': 'PIN_SW6', 'sw[7]': 'PIN_SW7',
+          'seg[0]': 'PIN_SEG_A', 'seg[1]': 'PIN_SEG_B', 'seg[2]': 'PIN_SEG_C', 'seg[3]': 'PIN_SEG_D',
+          'seg[4]': 'PIN_SEG_E', 'seg[5]': 'PIN_SEG_F', 'seg[6]': 'PIN_SEG_G', 'dp': 'PIN_SEG_DP',
+          'an[0]': 'PIN_AN0', 'an[1]': 'PIN_AN1', 'an[2]': 'PIN_AN2', 'an[3]': 'PIN_AN3',
+          'led[0]': 'PIN_LED0', 'led[1]': 'PIN_LED1', 'led[2]': 'PIN_LED2', 'led[3]': 'PIN_LED3'
+        }
+      },
+      knight: {
+        name: 'Knight Rider LED Chaser',
+        code: `// Bidirectional Shift Register (Knight Rider Scanner)
+// BTN0: Reset | SW0: Pause
+module top (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire       pause,
+    output reg  [7:0] led,
+    output wire       rgb_r
+);
+    reg dir; // 0 = shift left, 1 = shift right
+
+    always @(posedge clk) begin
+        if (rst) begin
+            led <= 8'b00000001;
+            dir <= 1'b0;
+        end else if (!pause) begin
+            if (dir == 1'b0) begin
+                if (led == 8'b01000000) dir <= 1'b1;
+                led <= led << 1;
+            end else begin
+                if (led == 8'b00000010) dir <= 1'b0;
+                led <= led >> 1;
+            end
+        end
+    end
+
+    assign rgb_r = led[7] | led[0];
+endmodule`,
+        pins: {
+          'clk': 'PIN_CLK_100MHz',
+          'rst': 'PIN_BTN0',
+          'pause': 'PIN_SW0',
+          'led[0]': 'PIN_LED0', 'led[1]': 'PIN_LED1', 'led[2]': 'PIN_LED2', 'led[3]': 'PIN_LED3',
+          'led[4]': 'PIN_LED4', 'led[5]': 'PIN_LED5', 'led[6]': 'PIN_LED6', 'led[7]': 'PIN_LED7',
+          'rgb_r': 'PIN_RGB0_R'
+        }
+      },
+      adder: {
+        name: '4-Bit Full Adder with Carry Out',
+        code: `// 4-Bit Ripple-Carry / Arithmetic Adder
+// A = SW[3:0], B = SW[7:4], Cin = BTN0
+// Sum displayed on LED[3:0], Carry Out on LED[4] & RGB_B
+module top (
+    input  wire [7:0] sw,
+    input  wire       cin,
+    output wire [7:0] led,
+    output wire       rgb_b
+);
+    wire [3:0] a;
+    wire [3:0] b;
+    wire [4:0] total;
+
+    assign a = sw[3:0];
+    assign b = sw[7:4];
+    assign total = {1'b0, a} + {1'b0, b} + {4'b0000, cin};
+
+    assign led[3:0] = total[3:0];
+    assign led[4]   = total[4];
+    assign led[7:5] = 3'b000;
+    assign rgb_b    = total[4];
+endmodule`,
+        pins: {
+          'sw[0]': 'PIN_SW0', 'sw[1]': 'PIN_SW1', 'sw[2]': 'PIN_SW2', 'sw[3]': 'PIN_SW3',
+          'sw[4]': 'PIN_SW4', 'sw[5]': 'PIN_SW5', 'sw[6]': 'PIN_SW6', 'sw[7]': 'PIN_SW7',
+          'cin': 'PIN_BTN0',
+          'led[0]': 'PIN_LED0', 'led[1]': 'PIN_LED1', 'led[2]': 'PIN_LED2', 'led[3]': 'PIN_LED3',
+          'led[4]': 'PIN_LED4', 'led[5]': 'PIN_LED5', 'led[6]': 'PIN_LED6', 'led[7]': 'PIN_LED7',
+          'rgb_b': 'PIN_RGB0_B'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. VERILOG HDL PARSER & SIMULATION ENGINE
+    // =========================================================================
+    class VerilogEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.moduleName = 'top';
+        this.ports = [];        // { name, dir: 'input'|'output'|'inout', type: 'wire'|'reg', msb, lsb, width }
+        this.signals = {};      // name -> { msb, lsb, width, isReg, value }
+        this.params = {};       // name -> number
+        this.assigns = [];      // { lhs, msb, lsb, expr }
+        this.alwaysBlocks = []; // { type: 'seq'|'comb', sens: [], body: AST }
+        this.stats = { luts: 0, ffs: 0 };
+      }
+
+      // Strip single-line and multi-line comments
+      stripComments(src) {
+        return src
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\/\/.*$/gm, '');
+      }
+
+      compile(sourceCode) {
+        this.reset();
+        const clean = this.stripComments(sourceCode);
+
+        // Extract module header
+        const modMatch = clean.match(/\bmodule\s+([a-zA-Z_]\w*)\s*(?:#\s*\(([\s\S]*?)\))?\s*\(([\s\S]*?)\)\s*;([\s\S]*?)\bendmodule\b/);
+        if (!modMatch) {
+          throw new Error("Syntax Error: Could not locate valid 'module ... endmodule' block.");
+        }
+
+        this.moduleName = modMatch[1];
+        const paramHeader = modMatch[2] || '';
+        const portHeader = modMatch[3] || '';
+        const bodyText = modMatch[4] || '';
+
+        // Parse header parameters
+        if (paramHeader.trim()) {
+          paramHeader.split(',').forEach(p => {
+            const m = p.match(/parameter\s+([a-zA-Z_]\w*)\s*=\s*(.+)/);
+            if (m) this.params[m[1]] = this.evalConst(m[2]);
+          });
+        }
+
+        // Parse body parameters
+        const bodyParamRegex = /\bparameter\s+([a-zA-Z_]\w*)\s*=\s*([^;]+);/g;
+        let pm;
+        while ((pm = bodyParamRegex.exec(bodyText)) !== null) {
+          this.params[pm[1]] = this.evalConst(pm[2]);
+        }
+
+        // Parse ANSI-style ports in header
+        const portItems = portHeader.split(',').map(s => s.trim()).filter(Boolean);
+        let lastDir = 'input';
+        let lastType = 'wire';
+        let lastMsb = 0;
+        let lastLsb = 0;
+
+        for (const item of portItems) {
+          const m = item.match(/^(?:(input|output|inout)\s+)?(?:(wire|reg)\s+)?(?:\[\s*([^:\]]+)\s*:\s*([^\]]+)\s*\]\s*)?([a-zA-Z_]\w*)$/);
+          if (m) {
+            if (m[1]) {
+              lastDir = m[1];
+              lastType = m[2] || 'wire';
+              lastMsb = m[3] !== undefined ? this.evalConst(m[3]) : 0;
+              lastLsb = m[4] !== undefined ? this.evalConst(m[4]) : 0;
+            } else if (m[2] || m[3] !== undefined) {
+              if (m[2]) lastType = m[2];
+              if (m[3] !== undefined) {
+                lastMsb = this.evalConst(m[3]);
+                lastLsb = this.evalConst(m[4]);
+              }
+            }
+            const name = m[5];
+            const width = Math.abs(lastMsb - lastLsb) + 1;
+            const portObj = { name, dir: lastDir, type: lastType, msb: lastMsb, lsb: lastLsb, width };
+            this.ports.push(portObj);
+            this.signals[name] = { msb: lastMsb, lsb: lastLsb, width, isReg: lastType === 'reg', value: 0 };
+          }
+        }
+
+        // Parse internal wire/reg & non-ANSI port declarations in body
+        const declRegex = /\b(input|output|inout|wire|reg)\s+(?:(wire|reg)\s+)?(?:\[\s*([^:\]]+)\s*:\s*([^\]]+)\s*\]\s*)?([^;]+);/g;
+        let dm;
+        while ((dm = declRegex.exec(bodyText)) !== null) {
+          const kw1 = dm[1];
+          const kw2 = dm[2];
+          const msb = dm[3] !== undefined ? this.evalConst(dm[3]) : 0;
+          const lsb = dm[4] !== undefined ? this.evalConst(dm[4]) : 0;
+          const width = Math.abs(msb - lsb) + 1;
+          const names = dm[5].split(',').map(s => s.trim()).filter(Boolean);
+
+          for (const rawName of names) {
+            const name = rawName.split('=')[0].trim();
+            if (!/^[a-zA-Z_]\w*$/.test(name)) continue;
+            const existingPort = this.ports.find(p => p.name === name);
+            if (existingPort) {
+              if (kw1 === 'input' || kw1 === 'output' || kw1 === 'inout') existingPort.dir = kw1;
+              if (kw1 === 'reg' || kw2 === 'reg') existingPort.type = 'reg';
+              existingPort.msb = msb;
+              existingPort.lsb = lsb;
+              existingPort.width = width;
+            } else if (kw1 === 'input' || kw1 === 'output' || kw1 === 'inout') {
+              this.ports.push({ name, dir: kw1, type: kw2 || 'wire', msb, lsb, width });
+            }
+            const isReg = (kw1 === 'reg' || kw2 === 'reg' || (existingPort && existingPort.type === 'reg'));
+            this.signals[name] = { msb, lsb, width, isReg, value: 0 };
+            if (isReg && (kw1 === 'reg' || kw2 === 'reg')) {
+              this.stats.ffs += width;
+            }
+          }
+        }
+
+        // Parse continuous `assign` statements
+        const assignRegex = /\bassign\s+([a-zA-Z_]\w*)(?:\[\s*([^:\]]+)(?:\s*:\s*([^\]]+))?\s*\])?\s*=\s*([^;]+);/g;
+        let am;
+        while ((am = assignRegex.exec(bodyText)) !== null) {
+          const lhs = am[1];
+          if (!this.signals[lhs]) {
+            throw new Error(`Undeclared signal '${lhs}' in assign statement.`);
+          }
+          const msb = am[2] !== undefined ? this.evalConst(am[2]) : null;
+          const lsb = am[3] !== undefined ? this.evalConst(am[3]) : msb;
+          this.assigns.push({ lhs, msb, lsb, expr: am[4].trim() });
+          this.stats.luts += Math.max(1, Math.ceil(am[4].length / 10));
+        }
+
+        // Parse `always` blocks
+        this.parseAlwaysBlocks(bodyText);
+
+        if (this.ports.length === 0) {
+          throw new Error(`Module '${this.moduleName}' has no valid I/O ports declared.`);
+        }
+
+        return {
+          moduleName: this.moduleName,
+          ports: this.ports,
+          stats: this.stats
+        };
+      }
+
+      parseAlwaysBlocks(bodyText) {
+        const alwaysHeaderRegex = /\balways\s*@\s*\(([^)]*)\)/g;
+        let match;
+        while ((match = alwaysHeaderRegex.exec(bodyText)) !== null) {
+          const sensRaw = match[1].trim();
+          const startIdx = match.index + match[0].length;
+          const { blockCode } = this.extractStatementBlock(bodyText, startIdx);
+
+          const isSeq = /\b(posedge|negedge)\b/.test(sensRaw);
+          const edges = [];
+          if (isSeq) {
+            const edgeRegex = /\b(posedge|negedge)\s+([a-zA-Z_]\w*)/g;
+            let em;
+            while ((em = edgeRegex.exec(sensRaw)) !== null) {
+              edges.push({ edge: em[1], signal: em[2] });
+            }
+          }
+
+          const statements = this.parseStatements(blockCode);
+          this.alwaysBlocks.push({
+            type: isSeq ? 'seq' : 'comb',
+            edges,
+            statements
+          });
+          this.stats.luts += Math.max(2, statements.length * 2);
+        }
+      }
+
+      // Extract single statement or begin...end block
+      extractStatementBlock(text, pos) {
+        let i = pos;
+        while (i < text.length && /\s/.test(text[i])) i++;
+
+        if (text.slice(i).startsWith('begin')) {
+          let depth = 0;
+          let start = i;
+          const tokenRegex = /\b(begin|end)\b/g;
+          tokenRegex.lastIndex = i;
+          let tm;
+          while ((tm = tokenRegex.exec(text)) !== null) {
+            if (tm[1] === 'begin') depth++;
+            else depth--;
+            if (depth === 0) {
+              const inner = text.slice(start + 5, tm.index).trim();
+              return { blockCode: inner, nextPos: tm.index + 3 };
+            }
+          }
+          throw new Error("Syntax Error: Unmatched 'begin' without 'end'.");
+        } else if (/^if\b/.test(text.slice(i))) {
+          // Handle single-statement 'if (...) stmt [else stmt]' without outer begin...end
+          let cur = i + 2;
+          while (cur < text.length && /\s/.test(text[cur])) cur++;
+          if (text[cur] !== '(') throw new Error("Syntax Error: Expected '(' after 'if'.");
+          const { nextPos: afterCond } = this.extractBalanced(text, cur, '(', ')');
+          const { nextPos: afterThen } = this.extractStatementBlock(text, afterCond);
+          let afterElse = afterThen;
+          let probe = afterThen;
+          while (probe < text.length && /\s/.test(text[probe])) probe++;
+          if (/^else\b/.test(text.slice(probe))) {
+            const resElse = this.extractStatementBlock(text, probe + 4);
+            afterElse = resElse.nextPos;
+          }
+          return { blockCode: text.slice(i, afterElse).trim(), nextPos: afterElse };
+        } else {
+          // Single simple statement terminated by ';'
+          const semi = text.indexOf(';', i);
+          if (semi === -1) return { blockCode: text.slice(i), nextPos: text.length };
+          return { blockCode: text.slice(i, semi + 1), nextPos: semi + 1 };
+        }
+      }
+
+      // Recursive descent statement parser for if/else, case, and assignments
+      parseStatements(code) {
+        const stmts = [];
+        let i = 0;
+        const len = code.length;
+
+        const skipWs = () => { while (i < len && /\s/.test(code[i])) i++; };
+
+        while (i < len) {
+          skipWs();
+          if (i >= len) break;
+
+          if (code.slice(i).startsWith('begin')) {
+            const { blockCode, nextPos } = this.extractStatementBlock(code, i);
+            stmts.push(...this.parseStatements(blockCode));
+            i = nextPos;
+          } else if (/^if\b/.test(code.slice(i))) {
+            i += 2;
+            skipWs();
+            if (code[i] !== '(') throw new Error("Syntax Error: Expected '(' after 'if'.");
+            const { content: cond, nextPos: afterCond } = this.extractBalanced(code, i, '(', ')');
+            i = afterCond;
+            const { blockCode: thenCode, nextPos: afterThen } = this.extractStatementBlock(code, i);
+            i = afterThen;
+            skipWs();
+            let elseStmts = [];
+            if (/^else\b/.test(code.slice(i))) {
+              i += 4;
+              const { blockCode: elseCode, nextPos: afterElse } = this.extractStatementBlock(code, i);
+              i = afterElse;
+              elseStmts = this.parseStatements(elseCode);
+            }
+            stmts.push({
+              kind: 'if',
+              cond,
+              thenStmts: this.parseStatements(thenCode),
+              elseStmts
+            });
+          } else if (/^case\b/.test(code.slice(i))) {
+            i += 4;
+            skipWs();
+            const { content: caseExpr, nextPos: afterExpr } = this.extractBalanced(code, i, '(', ')');
+            i = afterExpr;
+            const endCaseIdx = code.indexOf('endcase', i);
+            if (endCaseIdx === -1) throw new Error("Syntax Error: Missing 'endcase'.");
+            const caseBody = code.slice(i, endCaseIdx).trim();
+            i = endCaseIdx + 7;
+            stmts.push({
+              kind: 'case',
+              expr: caseExpr,
+              branches: this.parseCaseBranches(caseBody)
+            });
+          } else {
+            const semi = code.indexOf(';', i);
+            if (semi === -1) break;
+            const line = code.slice(i, semi).trim();
+            i = semi + 1;
+            if (!line) continue;
+
+            // Match non-blocking <= or blocking =
+            const assignM = line.match(/^([a-zA-Z_]\w*)(?:\[\s*([^:\]]+)(?:\s*:\s*([^\]]+))?\s*\])?\s*(<=|=)\s*([\s\S]+)$/);
+            if (assignM) {
+              stmts.push({
+                kind: 'assign',
+                lhs: assignM[1],
+                msb: assignM[2] !== undefined ? assignM[2].trim() : null,
+                lsb: assignM[3] !== undefined ? assignM[3].trim() : null,
+                op: assignM[4],
+                expr: assignM[5].trim()
+              });
+            }
+          }
+        }
+        return stmts;
+      }
+
+      parseCaseBranches(body) {
+        const branches = [];
+        let i = 0;
+        while (i < body.length) {
+          while (i < body.length && /\s/.test(body[i])) i++;
+          if (i >= body.length) break;
+          const colonIdx = body.indexOf(':', i);
+          if (colonIdx === -1) break;
+          const label = body.slice(i, colonIdx).trim();
+          i = colonIdx + 1;
+          const { blockCode, nextPos } = this.extractStatementBlock(body, i);
+          i = nextPos;
+          branches.push({
+            isDefault: label === 'default',
+            labels: label === 'default' ? [] : label.split(',').map(s => s.trim()),
+            stmts: this.parseStatements(blockCode)
+          });
+        }
+        return branches;
+      }
+
+      extractBalanced(text, startIdx, openCh, closeCh) {
+        let depth = 0;
+        for (let i = startIdx; i < text.length; i++) {
+          if (text[i] === openCh) depth++;
+          else if (text[i] === closeCh) {
+            depth--;
+            if (depth === 0) {
+              return { content: text.slice(startIdx + 1, i), nextPos: i + 1 };
+            }
+          }
+        }
+        throw new Error(`Syntax Error: Unclosed '${openCh}'`);
+      }
+
+      evalConst(expr) {
+        try {
+          const replaced = String(expr).replace(/\b[a-zA-Z_]\w*\b/g, id => (id in this.params ? this.params[id] : 0));
+          return Function('"use strict"; return (' + replaced + ') | 0;')();
+        } catch {
+          return 0;
+        }
+      }
+
+      // Parse Verilog number literals: 8'hFF, 4'b1010, 8'd12, 1'b1, or plain decimal
+      parseLiteral(token) {
+        const sized = token.match(/^(\d+)?'([bBhHdDoO])([0-9a-fA-F_xXzZ]+)$/);
+        if (sized) {
+          const width = sized[1] ? parseInt(sized[1], 10) : 32;
+          const baseCh = sized[2].toLowerCase();
+          const digits = sized[3].replace(/_/g, '').replace(/[xXzZ]/g, '0');
+          const radix = baseCh === 'b' ? 2 : baseCh === 'h' ? 16 : baseCh === 'o' ? 8 : 10;
+          const val = parseInt(digits, radix) || 0;
+          return { val: val >>> 0, width };
+        }
+        if (/^\d+$/.test(token)) {
+          return { val: parseInt(token, 10) >>> 0, width: 32 };
+        }
+        return null;
+      }
+
+      // Read bit or slice from signal
+      readSignal(env, name, msb = null, lsb = null) {
+        const sig = env[name];
+        if (!sig) return { val: 0, width: 1 };
+        const fullMask = sig.width >= 32 ? 0xFFFFFFFF : ((1 << sig.width) - 1);
+        const raw = (sig.val >>> 0) & fullMask;
+        if (msb === null) {
+          return { val: raw, width: sig.width };
+        }
+        const hi = Math.max(msb, lsb);
+        const lo = Math.min(msb, lsb);
+        const sliceWidth = hi - lo + 1;
+        const sliceMask = sliceWidth >= 32 ? 0xFFFFFFFF : ((1 << sliceWidth) - 1);
+        return { val: (raw >>> lo) & sliceMask, width: sliceWidth };
+      }
+
+      // Write bit or slice to signal
+      writeSignal(env, name, value, msb = null, lsb = null) {
+        const sig = env[name];
+        if (!sig) return;
+        const fullMask = sig.width >= 32 ? 0xFFFFFFFF : ((1 << sig.width) - 1);
+        if (msb === null) {
+          sig.val = (value >>> 0) & fullMask;
+        } else {
+          const hi = Math.max(msb, lsb);
+          const lo = Math.min(msb, lsb);
+          const sliceWidth = hi - lo + 1;
+          const sliceMask = sliceWidth >= 32 ? 0xFFFFFFFF : ((1 << sliceWidth) - 1);
+          const cleared = sig.val & ~(sliceMask << lo);
+          sig.val = (cleared | (((value >>> 0) & sliceMask) << lo)) & fullMask;
+        }
+      }
+
+      // Evaluate any Verilog expression including concatenations {a, b}, slices, operators
+      evalExpr(expr, env) {
+        let work = expr.trim();
+
+        // 1. Resolve Verilog concatenation {a, b, c} from innermost outward
+        while (/\{[^{}]+\}/.test(work)) {
+          work = work.replace(/\{([^{}]+)\}/g, (_, inner) => {
+            const parts = this.splitTopLevelArgs(inner);
+            let combinedVal = 0;
+            let totalWidth = 0;
+            for (const part of parts) {
+              const p = part.trim();
+              const lit = this.parseLiteral(p);
+              let itemVal = 0, itemW = 1;
+              if (lit) {
+                itemVal = lit.val;
+                itemW = lit.width;
+              } else {
+                const res = this.evalSimpleExpr(p, env);
+                itemVal = res.val;
+                itemW = res.width;
+              }
+              const mask = itemW >= 32 ? 0xFFFFFFFF : ((1 << itemW) - 1);
+              combinedVal = ((combinedVal << itemW) | (itemVal & mask)) >>> 0;
+              totalWidth += itemW;
+            }
+            return `${totalWidth}'d${combinedVal}`;
+          });
+        }
+
+        return this.evalSimpleExpr(work, env);
+      }
+
+      splitTopLevelArgs(str) {
+        const res = [];
+        let depth = 0, start = 0;
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '(' || str[i] === '[') depth++;
+          else if (str[i] === ')' || str[i] === ']') depth--;
+          else if (str[i] === ',' && depth === 0) {
+            res.push(str.slice(start, i));
+            start = i + 1;
+          }
+        }
+        res.push(str.slice(start));
+        return res;
+      }
+
+      evalSimpleExpr(expr, env) {
+        let inferredWidth = 1;
+        // Replace Verilog literals
+        let jsExpr = expr.replace(/\b(\d+)?'([bBhHdDoO])([0-9a-fA-F_xXzZ]+)\b/g, (m) => {
+          const lit = this.parseLiteral(m);
+          if (lit) {
+            inferredWidth = Math.max(inferredWidth, lit.width);
+            return String(lit.val);
+          }
+          return '0';
+        });
+
+        // Replace signal slices: sig[msb:lsb] or sig[idx]
+        jsExpr = jsExpr.replace(/\b([a-zA-Z_]\w*)\s*\[\s*([^:\]]+)(?:\s*:\s*([^\]]+))?\s*\]/g, (_, name, mStr, lStr) => {
+          if (name in this.params) return String(this.params[name]);
+          const msb = this.evalSimpleExpr(mStr, env).val;
+          const lsb = lStr !== undefined ? this.evalSimpleExpr(lStr, env).val : msb;
+          const rd = this.readSignal(env, name, msb, lsb);
+          inferredWidth = Math.max(inferredWidth, rd.width);
+          return String(rd.val);
+        });
+
+        // Replace standalone signal/parameter identifiers
+        jsExpr = jsExpr.replace(/\b([a-zA-Z_]\w*)\b/g, (_, name) => {
+          if (name in this.params) return String(this.params[name]);
+          if (env[name]) {
+            const rd = this.readSignal(env, name);
+            inferredWidth = Math.max(inferredWidth, rd.width);
+            return String(rd.val);
+          }
+          return '0';
+        });
+
+        try {
+          const rawVal = Function('"use strict"; return (' + jsExpr + ');')();
+          const numVal = (typeof rawVal === 'boolean' ? (rawVal ? 1 : 0) : Number(rawVal)) >>> 0;
+          return { val: numVal, width: inferredWidth };
+        } catch {
+          return { val: 0, width: inferredWidth };
+        }
+      }
+
+      // Execute statement list
+      execStatements(stmts, readEnv, immediateEnv, deferredWrites) {
+        for (const st of stmts) {
+          if (st.kind === 'assign') {
+            const rhs = this.evalExpr(st.expr, readEnv).val;
+            const msb = st.msb !== null ? this.evalExpr(st.msb, readEnv).val : null;
+            const lsb = st.lsb !== null ? this.evalExpr(st.lsb, readEnv).val : msb;
+            if (st.op === '<=') {
+              deferredWrites.push({ lhs: st.lhs, val: rhs, msb, lsb });
+            } else {
+              this.writeSignal(immediateEnv, st.lhs, rhs, msb, lsb);
+            }
+          } else if (st.kind === 'if') {
+            const condVal = this.evalExpr(st.cond, readEnv).val;
+            if (condVal !== 0) {
+              this.execStatements(st.thenStmts, readEnv, immediateEnv, deferredWrites);
+            } else if (st.elseStmts.length > 0) {
+              this.execStatements(st.elseStmts, readEnv, immediateEnv, deferredWrites);
+            }
+          } else if (st.kind === 'case') {
+            const target = this.evalExpr(st.expr, readEnv).val;
+            let matched = false;
+            for (const br of st.branches) {
+              if (!br.isDefault) {
+                const hit = br.labels.some(lbl => this.evalExpr(lbl, readEnv).val === target);
+                if (hit) {
+                  this.execStatements(br.stmts, readEnv, immediateEnv, deferredWrites);
+                  matched = true;
+                  break;
+                }
+              }
+            }
+            if (!matched) {
+              const defBranch = st.branches.find(b => b.isDefault);
+              if (defBranch) {
+                this.execStatements(defBranch.stmts, readEnv, immediateEnv, deferredWrites);
+              }
+            }
+          }
+        }
+      }
+
+      // Advance simulation by one evaluation cycle (with optional clock edge)
+      evaluate(inputValues, prevInputValues = null, isClockEdge = false) {
+        // Build working environment from persistent state + current external inputs
+        const env = {};
+        for (const [k, s] of Object.entries(this.signals)) {
+          env[k] = { width: s.width, val: s.value };
+        }
+        for (const [k, v] of Object.entries(inputValues)) {
+          if (env[k]) {
+            const mask = env[k].width >= 32 ? 0xFFFFFFFF : ((1 << env[k].width) - 1);
+            env[k].val = (v >>> 0) & mask;
+          }
+        }
+
+        // 1. Trigger Sequential Blocks on clock/edge events
+        if (isClockEdge) {
+          const snapshot = {};
+          for (const [k, s] of Object.entries(env)) snapshot[k] = { width: s.width, val: s.val };
+          const deferred = [];
+
+          for (const blk of this.alwaysBlocks) {
+            if (blk.type === 'seq') {
+              this.execStatements(blk.statements, snapshot, env, deferred);
+            }
+          }
+          for (const dw of deferred) {
+            this.writeSignal(env, dw.lhs, dw.val, dw.msb, dw.lsb);
+          }
+        }
+
+        // 2. Settle Combinational Blocks & Continuous Assigns (3 passes for multi-stage logic)
+        for (let pass = 0; pass < 3; pass++) {
+          for (const blk of this.alwaysBlocks) {
+            if (blk.type === 'comb') {
+              const deferred = [];
+              this.execStatements(blk.statements, env, env, deferred);
+              for (const dw of deferred) {
+                this.writeSignal(env, dw.lhs, dw.val, dw.msb, dw.lsb);
+              }
+            }
+          }
+          for (const asg of this.assigns) {
+            const val = this.evalExpr(asg.expr, env).val;
+            this.writeSignal(env, asg.lhs, val, asg.msb, asg.lsb);
+          }
+        }
+
+        // Persist updated values back to engine state
+        for (const [k, s] of Object.entries(env)) {
+          if (this.signals[k]) this.signals[k].value = s.val;
+        }
+
+        const out = {};
+        for (const [k, s] of Object.entries(env)) out[k] = s.val;
+        return out;
+      }
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & HARDWARE BOARD CONTROLLER
+    // =========================================================================
+    const engine = new VerilogEngine();
+
+    const state = {
+      currentPreset: 'gates',
+      compiled: false,
+      pinMap: {},          // e.g., { 'sw[0]': 'PIN_SW0', 'clk': 'PIN_CLK_100MHz' }
+      // Physical Hardware State
+      clk: 0,
+      clkRunning: true,
+      clkHz: 6,
+      switches: new Array(8).fill(0),
+      buttons: new Array(4).fill(0),
+      leds: new Array(8).fill(0),
+      rgb0: { r: 0, g: 0, b: 0 },
+      rgb1: { r: 0, g: 0, b: 0 },
+      segPins: { A:0, B:0, C:0, D:0, E:0, F:0, G:0, DP:0 },
+      anPins: [1, 0, 0, 0],
+      commonAnode: false, // false = Active High (Common Cathode), true = Active Low (Common Anode)
+      // Logic Analyzer Waveform History
+      waveHistory: [],
+      waveMaxSamples: 100,
+      waveZoom: 1,
+      waveCollapsed: false
+    };
+
+    // DOM References
+    const codeEditor = document.getElementById('codeEditor');
+    const codeHighlight = document.getElementById('codeHighlight');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const consoleLog = document.getElementById('consoleLog');
+
+    // =========================================================================
+    // 5. SYNTAX HIGHLIGHTING & EDITOR SYNC
+    // =========================================================================
+    function highlightVerilog(code) {
+      let esc = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Tokenize comments and code separately so keywords inside comments aren't re-colored
+      return esc.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\b(?:module|endmodule|input|output|inout|wire|reg|parameter|localparam|assign|always|begin|end|if|else|case|endcase|default|posedge|negedge|or)\b)|(\b\d+'[bBhHdDoO][0-9a-fA-F_xXzZ]+\b|\b\d+\b)|(\[\s*\d+\s*(?::\s*\d+\s*)?\])/g,
+        (match, comment, kw, num, slice) => {
+          if (comment) return `<span class="text-slate-500 italic">${comment}</span>`;
+          if (kw) return `<span class="text-cyan-400 font-semibold">${kw}</span>`;
+          if (num) return `<span class="text-amber-300">${num}</span>`;
+          if (slice) return `<span class="text-emerald-400">${slice}</span>`;
+          return match;
+        }
+      );
+    }
+
+    function updateEditorVisuals() {
+      const val = codeEditor.value;
+      codeHighlight.innerHTML = highlightVerilog(val) + (val.endsWith('\n') ? ' ' : '');
+      const lines = val.split('\n').length;
+      lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+    }
+
+    codeEditor.addEventListener('input', updateEditorVisuals);
+    codeEditor.addEventListener('scroll', () => {
+      codeHighlight.scrollTop = codeEditor.scrollTop;
+      codeHighlight.scrollLeft = codeEditor.scrollLeft;
+      lineNumbers.scrollTop = codeEditor.scrollTop;
+    });
+    codeEditor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+        codeEditor.value = codeEditor.value.substring(0, start) + '    ' + codeEditor.value.substring(end);
+        codeEditor.selectionStart = codeEditor.selectionEnd = start + 4;
+        updateEditorVisuals();
+      }
+    });
+
+    // =========================================================================
+    // 6. PIN CONSTRAINTS MANAGER & XDC GENERATOR
+    // =========================================================================
+    function getExpandedPorts() {
+      const expanded = [];
+      for (const p of engine.ports) {
+        if (p.width === 1) {
+          expanded.push({ bitName: p.name, baseName: p.name, bitIdx: null, dir: p.dir });
+        } else {
+          const step = p.msb >= p.lsb ? -1 : 1;
+          for (let b = p.lsb; p.msb >= p.lsb ? b <= p.msb : b >= p.msb; b -= step) {
+            expanded.push({ bitName: `${p.name}[${b}]`, baseName: p.name, bitIdx: b, dir: p.dir });
+          }
+        }
+      }
+      return expanded;
+    }
+
+    function autoAssignPins() {
+      const ports = getExpandedPorts();
+      const newMap = {};
+      const usedPins = new Set();
+
+      const claim = (portBit, pinId) => {
+        if (pinId && !usedPins.has(pinId)) {
+          newMap[portBit] = pinId;
+          usedPins.add(pinId);
+          return true;
+        }
+        return false;
+      };
+
+      for (const p of ports) {
+        const lower = p.bitName.toLowerCase();
+        if (p.dir === 'input') {
+          if (lower.includes('clk')) claim(p.bitName, 'PIN_CLK_100MHz');
+          else if (lower.includes('rst') || lower.includes('reset') || lower.includes('btn') || lower.includes('cin')) {
+            const idx = p.bitIdx !== null ? p.bitIdx : 0;
+            claim(p.bitName, `PIN_BTN${idx % 4}`);
+          } else if (lower.startsWith('sw')) {
+            const idx = p.bitIdx !== null ? p.bitIdx : 0;
+            claim(p.bitName, `PIN_SW${idx % 8}`);
+          } else {
+            // Find next free switch or button
+            for (let i = 0; i < 8; i++) if (claim(p.bitName, `PIN_SW${i}`)) break;
+          }
+        } else {
+          if (lower.startsWith('led')) {
+            const idx = p.bitIdx !== null ? p.bitIdx : 0;
+            claim(p.bitName, `PIN_LED${idx % 8}`);
+          } else if (lower.startsWith('seg')) {
+            const segLetters = ['A','B','C','D','E','F','G','DP'];
+            const idx = p.bitIdx !== null ? p.bitIdx : 0;
+            if (idx < 8) claim(p.bitName, `PIN_SEG_${segLetters[idx]}`);
+          } else if (lower === 'dp') {
+            claim(p.bitName, 'PIN_SEG_DP');
+          } else if (lower.startsWith('an')) {
+            const idx = p.bitIdx !== null ? p.bitIdx : 0;
+            claim(p.bitName, `PIN_AN${idx % 4}`);
+          } else if (lower.includes('rgb1')) {
+            if (lower.endsWith('r') || p.bitIdx === 2) claim(p.bitName, 'PIN_RGB1_R');
+            else if (lower.endsWith('g') || p.bitIdx === 1) claim(p.bitName, 'PIN_RGB1_G');
+            else if (lower.endsWith('b') || p.bitIdx === 0) claim(p.bitName, 'PIN_RGB1_B');
+          } else if (lower.includes('rgb')) {
+            if (lower.endsWith('r') || p.bitIdx === 2) claim(p.bitName, 'PIN_RGB0_R');
+            else if (lower.endsWith('g') || p.bitIdx === 1) claim(p.bitName, 'PIN_RGB0_G');
+            else if (lower.endsWith('b') || p.bitIdx === 0) claim(p.bitName, 'PIN_RGB0_B');
+          } else {
+            for (let i = 0; i < 8; i++) if (claim(p.bitName, `PIN_LED${i}`)) break;
+          }
+        }
+      }
+
+      state.pinMap = newMap;
+      renderPinPlanner();
+      logMessage('info', 'Auto-assigned physical package pins to top-level Verilog ports.');
+    }
+
+    function renderPinPlanner() {
+      const tbody = document.getElementById('pinTableBody');
+      const ports = getExpandedPorts();
+      tbody.innerHTML = '';
+
+      // Detect duplicate pin mappings
+      const pinCounts = {};
+      Object.values(state.pinMap).forEach(pin => {
+        if (pin) pinCounts[pin] = (pinCounts[pin] || 0) + 1;
+      });
+
+      let unmappedCount = 0;
+      let conflictCount = 0;
+
+      ports.forEach(p => {
+        const assignedPin = state.pinMap[p.bitName] || '';
+        if (!assignedPin) unmappedCount++;
+        const isConflict = assignedPin && pinCounts[assignedPin] > 1;
+        if (isConflict) conflictCount++;
+
+        const pinMeta = BOARD_PINS.find(bp => bp.id === assignedPin);
+        const compatiblePins = BOARD_PINS.filter(bp => (p.dir === 'input' ? bp.dir === 'IN' : bp.dir === 'OUT'));
+
+        const tr = document.createElement('tr');
+        tr.className = isConflict ? 'bg-red-950/30' : (!assignedPin ? 'bg-amber-950/20' : 'hover:bg-slate-900/60');
+
+        const optionsHtml = `<option value="">-- Unassigned --</option>` + compatiblePins.map(bp =>
+          `<option value="${bp.id}" ${bp.id === assignedPin ? 'selected' : ''}>${bp.id} (${bp.pkg})</option>`
+        ).join('');
+
+        tr.innerHTML = `
+          <td class="py-2 px-2 font-semibold text-slate-200">${p.bitName}</td>
+          <td class="py-2 px-2">
+            <span class="px-1.5 py-0.5 rounded text-[10px] ${p.dir === 'input' ? 'bg-cyan-950 text-cyan-300 border border-cyan-800/60' : 'bg-emerald-950 text-emerald-300 border border-emerald-800/60'}">
+              ${p.dir.toUpperCase()}
+            </span>
+          </td>
+          <td class="py-2 px-2">
+            <select data-port="${p.bitName}" class="pin-select bg-slate-900 border ${isConflict ? 'border-red-500 text-red-300' : 'border-slate-700 text-slate-200'} rounded px-2 py-1 text-xs font-mono focus:outline-none">
+              ${optionsHtml}
+            </select>
+          </td>
+          <td class="py-2 px-2 text-slate-400">
+            ${isConflict ? '<span class="text-red-400 font-semibold">CONFLICT: Duplicate Pin</span>' : (pinMeta ? pinMeta.label : '<span class="text-amber-400/80">Floating / Unmapped</span>')}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach change listeners
+      tbody.querySelectorAll('.pin-select').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const port = e.target.getAttribute('data-port');
+          const val = e.target.value;
+          if (val) state.pinMap[port] = val;
+          else delete state.pinMap[port];
+          renderPinPlanner();
+        });
+      });
+
+      // Update Validation Banner & Badge
+      const valBox = document.getElementById('pinValidationBox');
+      const valMsg = document.getElementById('pinValidationMsg');
+      const warnBadge = document.getElementById('pinWarningBadge');
+
+      if (conflictCount > 0) {
+        valBox.className = 'px-3 py-1.5 text-xs border-b border-red-900/60 bg-red-950/40 text-red-300 flex items-center justify-between';
+        valMsg.textContent = `Error: ${conflictCount} port(s) share conflicting physical pins!`;
+        warnBadge.classList.remove('hidden');
+      } else if (unmappedCount > 0) {
+        valBox.className = 'px-3 py-1.5 text-xs border-b border-amber-900/60 bg-amber-950/30 text-amber-300 flex items-center justify-between';
+        valMsg.textContent = `Warning: ${unmappedCount} port(s) are unmapped (will tie to 0).`;
+        warnBadge.classList.remove('hidden');
+      } else {
+        valBox.className = 'px-3 py-1.5 text-xs border-b border-slate-800 bg-emerald-950/20 text-emerald-400 flex items-center justify-between';
+        valMsg.textContent = `DRC Passed: All ${ports.length} top-level I/O pins mapped cleanly.`;
+        warnBadge.classList.add('hidden');
+      }
+
+      // Generate Raw XDC Text
+      const xdcLines = [
+        `## Xilinx Vivado XDC Constraints - Auto-Generated by FPGA Studio`,
+        `## Target Device: xc7a35tcpg236-1 (Artix-7)`,
+        ``
+      ];
+      ports.forEach(p => {
+        const pinId = state.pinMap[p.bitName];
+        const bp = BOARD_PINS.find(x => x.id === pinId);
+        if (bp) {
+          if (bp.id === 'PIN_CLK_100MHz') {
+            xdcLines.push(`set_property -dict { PACKAGE_PIN ${bp.pkg} IOSTANDARD LVCMOS33 } [get_ports { ${p.bitName} }]`);
+            xdcLines.push(`create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { ${p.bitName} }]`);
+          } else {
+            xdcLines.push(`set_property -dict { PACKAGE_PIN ${bp.pkg} IOSTANDARD LVCMOS33 } [get_ports { ${p.bitName} }] # ${bp.id}`);
+          }
+        }
+      });
+      document.getElementById('rawXdcOutput').textContent = xdcLines.join('\n');
+      document.getElementById('metricIo').textContent = Object.keys(state.pinMap).length;
+    }
+
+    // =========================================================================
+    // 7. HARDWARE <-> VERILOG I/O BRIDGE & SIMULATION STEP
+    // =========================================================================
+    function readHardwareInputs() {
+      const inputValues = {};
+      for (const p of engine.ports) {
+        if (p.dir === 'input') inputValues[p.name] = 0;
+      }
+
+      const getPhysicalBit = (pinId) => {
+        if (!pinId) return 0;
+        if (pinId === 'PIN_CLK_100MHz') return state.clk;
+        if (pinId.startsWith('PIN_SW')) {
+          const idx = parseInt(pinId.replace('PIN_SW', ''), 10);
+          return state.switches[idx] || 0;
+        }
+        if (pinId.startsWith('PIN_BTN')) {
+          const idx = parseInt(pinId.replace('PIN_BTN', ''), 10);
+          return state.buttons[idx] || 0;
+        }
+        return 0;
+      };
+
+      const expanded = getExpandedPorts();
+      for (const ep of expanded) {
+        if (ep.dir === 'input') {
+          const pinId = state.pinMap[ep.bitName];
+          const bitVal = getPhysicalBit(pinId);
+          if (ep.bitIdx === null) {
+            inputValues[ep.baseName] = bitVal;
+          } else {
+            if (bitVal) inputValues[ep.baseName] |= (1 << ep.bitIdx);
+          }
+        }
+      }
+      return inputValues;
+    }
+
+    function driveHardwareOutputs(sigValues) {
+      // Reset outputs before applying mapped pins
+      state.leds.fill(0);
+      state.rgb0 = { r: 0, g: 0, b: 0 };
+      state.rgb1 = { r: 0, g: 0, b: 0 };
+      state.segPins = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, DP: 0 };
+      state.anPins = [1, 0, 0, 0]; // Default digit 0 active if AN pins aren't explicitly driven
+
+      const hasAnyAnMapped = Object.values(state.pinMap).some(v => v && v.startsWith('PIN_AN'));
+      if (hasAnyAnMapped) state.anPins = [0, 0, 0, 0];
+
+      const expanded = getExpandedPorts();
+      for (const ep of expanded) {
+        if (ep.dir === 'output') {
+          const pinId = state.pinMap[ep.bitName];
+          if (!pinId) continue;
+          const rawVal = sigValues[ep.baseName] || 0;
+          const bitVal = ep.bitIdx === null ? (rawVal & 1) : ((rawVal >>> ep.bitIdx) & 1);
+
+          if (pinId.startsWith('PIN_LED')) {
+            const idx = parseInt(pinId.replace('PIN_LED', ''), 10);
+            state.leds[idx] = bitVal;
+          } else if (pinId === 'PIN_RGB0_R') state.rgb0.r = bitVal;
+          else if (pinId === 'PIN_RGB0_G') state.rgb0.g = bitVal;
+          else if (pinId === 'PIN_RGB0_B') state.rgb0.b = bitVal;
+          else if (pinId === 'PIN_RGB1_R') state.rgb1.r = bitVal;
+          else if (pinId === 'PIN_RGB1_G') state.rgb1.g = bitVal;
+          else if (pinId === 'PIN_RGB1_B') state.rgb1.b = bitVal;
+          else if (pinId.startsWith('PIN_SEG_')) {
+            const seg = pinId.replace('PIN_SEG_', '');
+            state.segPins[seg] = bitVal;
+          } else if (pinId.startsWith('PIN_AN')) {
+            const idx = parseInt(pinId.replace('PIN_AN', ''), 10);
+            state.anPins[idx] = bitVal;
+          }
+        }
+      }
+
+      updateBoardVisuals();
+    }
+
+    function stepSimulation(isClockEdge = false, recordWave = true) {
+      if (!state.compiled) return;
+      const inputs = readHardwareInputs();
+      const outputs = engine.evaluate(inputs, null, isClockEdge);
+      driveHardwareOutputs(outputs);
+
+      if (recordWave) {
+        recordWaveformSample();
+      }
+    }
+
+    // =========================================================================
+    // 8. SYNTHESIS & BITSTREAM FLASHING WORKFLOW
+    // =========================================================================
+    function logMessage(type, text) {
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+      const colors = {
+        info: 'text-slate-300',
+        success: 'text-emerald-400',
+        warn: 'text-amber-400',
+        error: 'text-red-400 font-semibold'
+      };
+      const div = document.createElement('div');
+      div.className = colors[type] || 'text-slate-300';
+      div.textContent = `[${time}] ${text}`;
+      consoleLog.appendChild(div);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function synthesizeAndFlash(preservePins = true) {
+      consoleLog.innerHTML = '';
+      logMessage('info', 'Starting Verilog HDL behavioral elaboration & synthesis...');
+
+      try {
+        const res = engine.compile(codeEditor.value);
+        state.compiled = true;
+
+        document.getElementById('moduleInfoChip').innerHTML = `module: <span class="text-cyan-400 font-semibold">${res.moduleName}</span>`;
+        document.getElementById('metricLut').textContent = res.stats.luts;
+        document.getElementById('metricFf').textContent = res.stats.ffs;
+
+        if (!preservePins) {
+          autoAssignPins();
+        } else {
+          renderPinPlanner();
+        }
+
+        // Reset wave history & evaluate initial state
+        state.waveHistory = [];
+        stepSimulation(false, true);
+
+        // Update UI Status Badges
+        const badge = document.getElementById('statusBadge');
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-950/80 text-emerald-400 border border-emerald-700/80';
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        document.getElementById('statusText').textContent = 'PROGRAMMED';
+        document.getElementById('boardDoneLed').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 led-glow-emerald';
+
+        logMessage('success', `Synthesis complete: Top module '${res.moduleName}' (${res.stats.luts} LUTs, ${res.stats.ffs} FFs).`);
+        logMessage('success', 'Bitstream generated & flashed to virtual Artix-7 FPGA (DONE=1).');
+      } catch (err) {
+        state.compiled = false;
+        const badge = document.getElementById('statusBadge');
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-red-950/80 text-red-400 border border-red-700/80';
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-red-500';
+        document.getElementById('statusText').textContent = 'SYNTH ERROR';
+        document.getElementById('boardDoneLed').className = 'w-2.5 h-2.5 rounded-full bg-red-950';
+
+        logMessage('error', err.message);
+      }
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE PCB HARDWARE RENDERING
+    // =========================================================================
+    function buildHardwareBoardDOM() {
+      // Build Compact 4-Digit 7-Segment SVGs
+      const segContainer = document.getElementById('sevenSegContainer');
+      segContainer.innerHTML = '';
+      for (let d = 3; d >= 0; d--) {
+        const div = document.createElement('div');
+        div.className = 'flex flex-col items-center';
+        div.innerHTML = `
+          <svg viewBox="0 0 54 88" class="w-6 h-10 sm:w-7 sm:h-11">
+            <!-- A (top) -->
+            <polygon id="seg_${d}_A" points="10,6 40,6 35,12 15,12" class="seg-off"/>
+            <!-- B (top-right) -->
+            <polygon id="seg_${d}_B" points="42,8 46,12 43,41 38,37 40,13" class="seg-off"/>
+            <!-- C (bottom-right) -->
+            <polygon id="seg_${d}_C" points="38,47 43,43 40,74 35,78 36,52" class="seg-off"/>
+            <!-- D (bottom) -->
+            <polygon id="seg_${d}_D" points="10,76 34,76 38,82 6,82" class="seg-off"/>
+            <!-- E (bottom-left) -->
+            <polygon id="seg_${d}_E" points="7,43 12,47 10,74 5,78" class="seg-off"/>
+            <!-- F (top-left) -->
+            <polygon id="seg_${d}_F" points="10,8 14,13 12,37 7,41" class="seg-off"/>
+            <!-- G (middle) -->
+            <polygon id="seg_${d}_G" points="13,40 37,40 40,44 37,47 13,47 10,44" class="seg-off"/>
+            <!-- DP (decimal point) -->
+            <circle id="seg_${d}_DP" cx="47" cy="79" r="3.5" class="seg-off"/>
+          </svg>
+          <span class="text-[8px] font-mono text-slate-500 mt-0.5">AN${d}</span>
+        `;
+        segContainer.appendChild(div);
+      }
+
+      // Build 4 Push Buttons (BTN3 .. BTN0)
+      const btnContainer = document.getElementById('pushButtonsContainer');
+      btnContainer.innerHTML = '';
+      for (let i = 3; i >= 0; i--) {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center';
+        wrap.innerHTML = `
+          <button data-btn="${i}" class="fpga-push-btn w-7 h-7 rounded-full bg-slate-800 border-2 border-slate-600 shadow-md flex items-center justify-center active:scale-90 active:bg-cyan-500/30 active:border-cyan-400 transition cursor-pointer">
+            <span class="w-3.5 h-3.5 rounded-full bg-slate-950 border border-slate-700 pointer-events-none"></span>
+          </button>
+          <span class="text-[8px] font-mono text-slate-300 mt-0.5">BTN${i}</span>
+        `;
+        btnContainer.appendChild(wrap);
+      }
+
+      // Momentary press & release listeners for Buttons
+      btnContainer.querySelectorAll('.fpga-push-btn').forEach(btn => {
+        const idx = parseInt(btn.getAttribute('data-btn'), 10);
+        const press = (e) => {
+          e.preventDefault();
+          state.buttons[idx] = 1;
+          btn.classList.add('ring-2', 'ring-cyan-400');
+          stepSimulation(false, true);
+        };
+        const release = (e) => {
+          e.preventDefault();
+          if (state.buttons[idx] !== 0) {
+            state.buttons[idx] = 0;
+            btn.classList.remove('ring-2', 'ring-cyan-400');
+            stepSimulation(false, true);
+          }
+        };
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('mouseup', release);
+        btn.addEventListener('mouseleave', release);
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+      });
+
+      // Build 8 LEDs (LED7 .. LED0)
+      const ledsContainer = document.getElementById('ledsContainer');
+      ledsContainer.innerHTML = '';
+      for (let i = 7; i >= 0; i--) {
+        const bp = BOARD_PINS.find(p => p.id === `PIN_LED${i}`);
+        const cell = document.createElement('div');
+        cell.className = 'flex flex-col items-center bg-slate-950/60 py-1.5 px-1 rounded-lg border border-slate-800/80';
+        cell.innerHTML = `
+          <div id="boardLed_${i}" class="w-4 h-2.5 sm:w-5 sm:h-3 rounded-sm bg-emerald-950 border border-emerald-900 transition-all duration-75"></div>
+          <span class="text-[9px] font-mono font-semibold text-slate-300 mt-1">LD${i}</span>
+          <span class="text-[8px] font-mono text-pcb-gold">${bp.pkg}</span>
+        `;
+        ledsContainer.appendChild(cell);
+      }
+
+      // Build 8 Slide Switches (SW7 .. SW0)
+      const swContainer = document.getElementById('switchesContainer');
+      swContainer.innerHTML = '';
+      for (let i = 7; i >= 0; i--) {
+        const bp = BOARD_PINS.find(p => p.id === `PIN_SW${i}`);
+        const cell = document.createElement('div');
+        cell.className = 'flex flex-col items-center bg-slate-950/60 py-1.5 px-1 rounded-lg border border-slate-800/80';
+        cell.innerHTML = `
+          <span id="swState_${i}" class="text-[8px] font-mono text-slate-500 mb-1">0</span>
+          <button data-sw="${i}" aria-label="Toggle Switch ${i}" class="fpga-switch-track w-6 h-11 sm:w-7 sm:h-12 rounded-md p-1 flex flex-col justify-end items-center border border-slate-700 cursor-pointer">
+            <div id="swBat_${i}" class="fpga-switch-bat w-full h-4 sm:h-5 rounded-sm"></div>
+          </button>
+          <span class="text-[9px] font-mono font-semibold text-slate-300 mt-1">SW${i}</span>
+          <span class="text-[8px] font-mono text-pcb-gold">${bp.pkg}</span>
+        `;
+        swContainer.appendChild(cell);
+      }
+
+      swContainer.querySelectorAll('button[data-sw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-sw'), 10);
+          state.switches[idx] = state.switches[idx] ? 0 : 1;
+          stepSimulation(false, true);
+        });
+      });
+    }
+
+    function updateBoardVisuals() {
+      // Update Switches
+      let swByte = 0;
+      for (let i = 0; i < 8; i++) {
+        const on = state.switches[i] === 1;
+        if (on) swByte |= (1 << i);
+        const bat = document.getElementById(`swBat_${i}`);
+        const lbl = document.getElementById(`swState_${i}`);
+        if (bat) {
+          bat.style.transform = on ? 'translateY(-18px)' : 'translateY(0px)';
+          bat.classList.toggle('ring-1', on);
+          bat.classList.toggle('ring-cyan-400', on);
+        }
+        if (lbl) {
+          lbl.textContent = on ? '1' : '0';
+          lbl.className = on ? 'text-[8px] font-mono text-cyan-400 font-bold mb-1' : 'text-[8px] font-mono text-slate-500 mb-1';
+        }
+      }
+      document.getElementById('swHexReadout').textContent = `8'h${swByte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+      // Update LEDs
+      let ledByte = 0;
+      for (let i = 0; i < 8; i++) {
+        const on = state.leds[i] === 1;
+        if (on) ledByte |= (1 << i);
+        const el = document.getElementById(`boardLed_${i}`);
+        if (el) {
+          el.className = on
+            ? 'w-4 h-2.5 sm:w-5 sm:h-3 rounded-sm bg-emerald-400 border border-emerald-200 led-glow-emerald transition-all duration-75'
+            : 'w-4 h-2.5 sm:w-5 sm:h-3 rounded-sm bg-emerald-950 border border-emerald-900 transition-all duration-75';
+        }
+      }
+      document.getElementById('ledHexReadout').textContent = `8'h${ledByte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+      // Update Dual RGB LEDs (RGB0 & RGB1)
+      const updateSingleRgb = (ledElId, labelElId, rgbObj) => {
+        const rgbEl = document.getElementById(ledElId);
+        const lblEl = document.getElementById(labelElId);
+        if (!rgbEl || !lblEl) return;
+        const { r, g, b } = rgbObj;
+        const bitStr = `${r}${g}${b}`;
+        const colorNames = {
+          '000': 'OFF', '100': 'RED', '010': 'GRN', '001': 'BLU',
+          '110': 'YEL', '101': 'MAG', '011': 'CYN', '111': 'WHT'
+        };
+        lblEl.textContent = `${bitStr} (${colorNames[bitStr]})`;
+        if (r || g || b) {
+          const color = `rgb(${r ? 255 : 25}, ${g ? 255 : 25}, ${b ? 255 : 25})`;
+          rgbEl.style.backgroundColor = color;
+          rgbEl.style.borderColor = '#e2e8f0';
+          rgbEl.style.boxShadow = `0 0 14px ${color}, inset 0 0 6px rgba(255,255,255,0.6)`;
+          lblEl.className = 'text-[8px] font-mono text-emerald-300 font-semibold truncate';
+        } else {
+          rgbEl.style.backgroundColor = '#090d16';
+          rgbEl.style.borderColor = '#475569';
+          rgbEl.style.boxShadow = 'none';
+          lblEl.className = 'text-[8px] font-mono text-slate-400 truncate';
+        }
+      };
+      updateSingleRgb('boardRgb0Led', 'rgb0HexLabel', state.rgb0);
+      updateSingleRgb('boardRgb1Led', 'rgb1HexLabel', state.rgb1);
+
+      // Update 4-Digit 7-Segment Display
+      const segKeys = ['A','B','C','D','E','F','G','DP'];
+      for (let d = 0; d < 4; d++) {
+        const digitActive = state.commonAnode ? (state.anPins[d] === 0) : (state.anPins[d] === 1);
+        for (const sk of segKeys) {
+          const el = document.getElementById(`seg_${d}_${sk}`);
+          if (!el) continue;
+          const segPinVal = state.segPins[sk];
+          const segLit = digitActive && (state.commonAnode ? segPinVal === 0 : segPinVal === 1);
+          el.setAttribute('class', segLit ? 'seg-on' : 'seg-off');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. CLOCK GENERATOR LOOP
+    // =========================================================================
+    let clockTimer = null;
+
+    function startClockLoop() {
+      if (clockTimer) clearInterval(clockTimer);
+      const halfPeriodMs = Math.max(12, Math.round(500 / state.clkHz));
+      clockTimer = setInterval(() => {
+        if (!state.clkRunning || !state.compiled) return;
+        toggleClockHalfCycle();
+      }, halfPeriodMs);
+    }
+
+    function toggleClockHalfCycle() {
+      const prevClk = state.clk;
+      state.clk = prevClk === 0 ? 1 : 0;
+      const isPosedge = (prevClk === 0 && state.clk === 1);
+
+      const clkLed = document.getElementById('boardClkLed');
+      clkLed.className = state.clk
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-400 led-glow-amber transition-colors duration-75'
+        : 'w-2.5 h-2.5 rounded-full bg-amber-950 transition-colors duration-75';
+
+      stepSimulation(isPosedge, true);
+    }
+
+    // =========================================================================
+    // 11. LIVE LOGIC ANALYZER / WAVEFORM CANVAS RENDERER
+    // =========================================================================
+    function recordWaveformSample() {
+      const sample = {
+        clk: state.clk,
+        sw0: state.switches[0],
+        sw1: state.switches[1],
+        btn0: state.buttons[0],
+        led0: state.leds[0],
+        led1: state.leds[1],
+        led2: state.leds[2],
+        led3: state.leds[3]
+      };
+      state.waveHistory.push(sample);
+      if (state.waveHistory.length > state.waveMaxSamples) {
+        state.waveHistory.shift();
+      }
+      renderWaveform();
+    }
+
+    const WAVE_CHANNELS = [
+      { key: 'clk',  label: 'PIN_CLK',  color: '#f59e0b' },
+      { key: 'btn0', label: 'PIN_BTN0', color: '#38bdf8' },
+      { key: 'sw0',  label: 'PIN_SW0',  color: '#22d3ee' },
+      { key: 'sw1',  label: 'PIN_SW1',  color: '#818cf8' },
+      { key: 'led0', label: 'PIN_LED0', color: '#10b981' },
+      { key: 'led1', label: 'PIN_LED1', color: '#34d399' },
+      { key: 'led2', label: 'PIN_LED2', color: '#6ee7b7' },
+      { key: 'led3', label: 'PIN_LED3', color: '#a7f3d0' }
+    ];
+
+    function renderWaveLabels() {
+      const container = document.getElementById('waveLabels');
+      container.innerHTML = WAVE_CHANNELS.map(ch => `
+        <div class="flex items-center justify-between truncate">
+          <span class="truncate" style="color:${ch.color}">${ch.label}</span>
+          <span id="wval_${ch.key}" class="text-slate-500 text-[10px]">0</span>
+        </div>
+      `).join('');
+    }
+
+    function renderWaveform() {
+      if (state.waveCollapsed) return;
+      const canvas = document.getElementById('waveCanvas');
+      const wrapper = document.getElementById('waveCanvasWrapper');
+      if (!canvas || !wrapper) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const rows = WAVE_CHANNELS.length;
+      const rowH = h / rows;
+      const stepX = Math.max(6, 12 * state.waveZoom);
+      const samples = state.waveHistory;
+      const latest = samples[samples.length - 1] || {};
+
+      // Draw Grid & Signal Traces
+      WAVE_CHANNELS.forEach((ch, rIdx) => {
+        const topY = rIdx * rowH;
+        const highY = topY + rowH * 0.22;
+        const lowY = topY + rowH * 0.82;
+
+        // Horizontal lane divider
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, topY + rowH);
+        ctx.lineTo(w, topY + rowH);
+        ctx.stroke();
+
+        // Update sidebar bit badge
+        const badge = document.getElementById(`wval_${ch.key}`);
+        if (badge) badge.textContent = latest[ch.key] ? '1' : '0';
+
+        if (samples.length === 0) return;
+
+        // Draw Digital Waveform Path (Right-aligned)
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+
+        let x = w - 8;
+        for (let i = samples.length - 1; i >= 0; i--) {
+          const val = samples[i][ch.key] ? 1 : 0;
+          const y = val ? highY : lowY;
+
+          if (i === samples.length - 1) {
+            ctx.moveTo(x, y);
+          } else {
+            const prevVal = samples[i + 1][ch.key] ? 1 : 0;
+            const prevY = prevVal ? highY : lowY;
+            if (prevVal !== val) {
+              ctx.lineTo(x, prevY);
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.lineTo(x - stepX, y);
+          x -= stepX;
+          if (x < -stepX) break;
+        }
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 12. UI EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function loadPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+      state.currentPreset = presetKey;
+      codeEditor.value = preset.code;
+      state.pinMap = { ...preset.pins };
+      updateEditorVisuals();
+      synthesizeAndFlash(true);
+    }
+
+    // Preset Dropdown
+    document.getElementById('presetSelect').addEventListener('change', (e) => {
+      loadPreset(e.target.value);
+    });
+
+    // Synthesize Button
+    document.getElementById('synthesizeBtn').addEventListener('click', () => {
+      synthesizeAndFlash(true);
+    });
+
+    // Left Pane Tabs
+    const tabVerilog = document.getElementById('tabVerilog');
+    const tabConstraints = document.getElementById('tabConstraints');
+    const tabHelp = document.getElementById('tabHelp');
+    const panelVerilog = document.getElementById('panelVerilog');
+    const panelConstraints = document.getElementById('panelConstraints');
+    const panelHelp = document.getElementById('panelHelp');
+
+    function activateLeftTab(activeTab) {
+      const inactiveClass = 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 flex items-center gap-1.5 transition shrink-0';
+      tabVerilog.className = inactiveClass;
+      tabConstraints.className = inactiveClass;
+      tabHelp.className = inactiveClass;
+
+      panelVerilog.classList.add('hidden');
+      panelConstraints.classList.add('hidden');
+      panelConstraints.classList.remove('flex');
+      panelHelp.classList.add('hidden');
+      panelHelp.classList.remove('flex');
+
+      if (activeTab === 'verilog') {
+        tabVerilog.className = 'px-3 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-cyan-400 border border-slate-700/80 flex items-center gap-1.5 transition shrink-0';
+        panelVerilog.classList.remove('hidden');
+      } else if (activeTab === 'constraints') {
+        tabConstraints.className = 'px-3 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-amber-400 border border-slate-700/80 flex items-center gap-1.5 transition shrink-0';
+        panelConstraints.classList.remove('hidden');
+        panelConstraints.classList.add('flex');
+        renderPinPlanner();
+      } else if (activeTab === 'help') {
+        tabHelp.className = 'px-3 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-emerald-400 border border-slate-700/80 flex items-center gap-1.5 transition shrink-0';
+        panelHelp.classList.remove('hidden');
+        panelHelp.classList.add('flex');
+      }
+    }
+
+    tabVerilog.addEventListener('click', () => activateLeftTab('verilog'));
+    tabConstraints.addEventListener('click', () => activateLeftTab('constraints'));
+    tabHelp.addEventListener('click', () => activateLeftTab('help'));
+
+    // Pin Constraints Sub-views
+    document.getElementById('btnViewTable').addEventListener('click', (e) => {
+      e.target.className = 'px-2.5 py-1 text-xs rounded bg-slate-800 text-emerald-400 font-medium border border-slate-700';
+      document.getElementById('btnViewXdc').className = 'px-2.5 py-1 text-xs rounded text-slate-400 hover:text-slate-200';
+      document.getElementById('pinTableContainer').classList.remove('hidden');
+      document.getElementById('pinXdcContainer').classList.add('hidden');
+    });
+
+    document.getElementById('btnViewXdc').addEventListener('click', (e) => {
+      e.target.className = 'px-2.5 py-1 text-xs rounded bg-slate-800 text-emerald-400 font-medium border border-slate-700';
+      document.getElementById('btnViewTable').className = 'px-2.5 py-1 text-xs rounded text-slate-400 hover:text-slate-200';
+      document.getElementById('pinXdcContainer').classList.remove('hidden');
+      document.getElementById('pinTableContainer').classList.add('hidden');
+    });
+
+    document.getElementById('btnAutoMap').addEventListener('click', () => {
+      autoAssignPins();
+      stepSimulation(false, false);
+    });
+
+    // Clock Controls
+    document.getElementById('btnClockToggle').addEventListener('click', () => {
+      state.clkRunning = !state.clkRunning;
+      const btn = document.getElementById('btnClockToggle');
+      const lbl = document.getElementById('lblClockToggle');
+      const playIc = document.getElementById('iconClockPlay');
+      const pauseIc = document.getElementById('iconClockPause');
+
+      if (state.clkRunning) {
+        btn.className = 'px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+        lbl.textContent = 'Running';
+        playIc.classList.add('hidden');
+        pauseIc.classList.remove('hidden');
+      } else {
+        btn.className = 'px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+        lbl.textContent = 'Paused';
+        playIc.classList.remove('hidden');
+        pauseIc.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btnClockStep').addEventListener('click', () => {
+      if (!state.compiled) return;
+      // Perform a clean low -> high rising edge pulse
+      state.clk = 0;
+      stepSimulation(false, true);
+      state.clk = 1;
+      document.getElementById('boardClkLed').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 led-glow-amber';
+      stepSimulation(true, true);
+    });
+
+    document.getElementById('freqSlider').addEventListener('input', (e) => {
+      state.clkHz = parseInt(e.target.value, 10);
+      document.getElementById('freqLabel').textContent = `${state.clkHz} Hz`;
+      startClockLoop();
+    });
+
+    // 7-Segment Polarity Toggle
+    document.getElementById('btnSegPolarity').addEventListener('click', (e) => {
+      state.commonAnode = !state.commonAnode;
+      e.target.textContent = state.commonAnode ? 'Active-Low (CA)' : 'Active-High (CC)';
+      updateBoardVisuals();
+    });
+
+    // Zero Switches
+    document.getElementById('btnResetSwitches').addEventListener('click', () => {
+      state.switches.fill(0);
+      stepSimulation(false, true);
+    });
+
+    // Logic Analyzer Controls
+    document.getElementById('btnToggleWaveform').addEventListener('click', () => {
+      state.waveCollapsed = !state.waveCollapsed;
+      const drawer = document.getElementById('waveformDrawer');
+      const body = document.getElementById('waveformBody');
+      const chev = document.getElementById('iconWaveChevron');
+      if (state.waveCollapsed) {
+        drawer.classList.remove('h-44', 'sm:h-48');
+        drawer.classList.add('h-9');
+        body.classList.add('hidden');
+        chev.style.transform = 'rotate(-90deg)';
+      } else {
+        drawer.classList.add('h-44', 'sm:h-48');
+        drawer.classList.remove('h-9');
+        body.classList.remove('hidden');
+        chev.style.transform = 'rotate(0deg)';
+        renderWaveform();
+      }
+    });
+
+    document.getElementById('btnWaveZoomIn').addEventListener('click', () => {
+      state.waveZoom = Math.min(3, state.waveZoom + 0.35);
+      renderWaveform();
+    });
+    document.getElementById('btnWaveZoomOut').addEventListener('click', () => {
+      state.waveZoom = Math.max(0.4, state.waveZoom - 0.35);
+      renderWaveform();
+    });
+    document.getElementById('btnWaveClear').addEventListener('click', () => {
+      state.waveHistory = [];
+      renderWaveform();
+    });
+
+    // Help Modal
+    document.getElementById('helpBtn').addEventListener('click', () => {
+      document.getElementById('helpModal').classList.remove('hidden');
+    });
+    document.getElementById('closeHelpBtn').addEventListener('click', () => {
+      document.getElementById('helpModal').classList.add('hidden');
+    });
+    document.getElementById('helpModal').addEventListener('click', (e) => {
+      if (e.target.id === 'helpModal') e.target.classList.add('hidden');
+    });
+
+    window.addEventListener('resize', renderWaveform);
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      buildHardwareBoardDOM();
+      renderWaveLabels();
+      loadPreset('gates');
+      startClockLoop();
+    });
+  </script>
+  <div class="visitor-badge">
+      <img src="https://hits.sh/charlie2951.github.io/teaching/vlsi_lab/tools/.svg?color=10b981&labelColor=334155&label=visitors" alt="Visitor Counter"/>
+    </div>
+</body>
+</html>
